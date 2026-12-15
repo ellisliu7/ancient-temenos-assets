@@ -2070,12 +2070,16 @@ function vaArrive(){
   const haze=document.getElementById('va-haze');
   if(haze){haze.style.transition='background 2s ease';haze.style.background='radial-gradient(ellipse 80% 80% at 50% 50%,transparent 30%,rgba(2,1,1,0.6) 100%),linear-gradient(to bottom,rgba(2,1,1,0.3) 0%,transparent 20%,transparent 55%,rgba(2,1,1,0.75) 100%)';}
   // Glass rises within corridor after 900ms
-  setTimeout(()=>{
+  const vaRise=()=>setTimeout(()=>{
+    if(!vaScreenActive())return;
     const vg=document.getElementById('va-glass');
     if(vg)vg.classList.add('show');
     // Venus speaks first after glass settles
     setTimeout(vaOpenConversation,1400);
   },900);
+  // The relic at the heart: her hand, then the work, before Venus speaks
+  if(window.relicOpen&&relicOpen('venus',vaRise))return;
+  vaRise();
 }
 
 window.addEventListener('wheel',vaOnWheel,{passive:false});
@@ -2086,6 +2090,7 @@ window.addEventListener('touchcancel',vaOnTouchEnd,{passive:true});
 
 function enterVenusApproach(){
   if(window.trackTempleEvent) trackTempleEvent('chamber_entered_venus');
+  if(window.relicPrime)relicPrime('venus');
   showScreen('venusApproach');
   foyerActive=false;
   vaCancelSettle();
@@ -3393,12 +3398,16 @@ function gArrive(){
   corridorRelease(gScrub);
   const v=gVid();if(v){try{v.currentTime=Math.max(0,gScrub.dur-0.05);}catch(e){}}
   const h=document.getElementById('g-scroll-hint');if(h)h.classList.add('gone');
-  setTimeout(()=>{
+  const gRise=()=>setTimeout(()=>{
+    if(!gScreenActive())return;
     const gl=document.getElementById('g-glass');if(gl){gl.classList.remove('sunk');gl.classList.add('show');}
     const inv=document.getElementById('g-invitation');if(inv)inv.classList.add('show');
     const inp=document.getElementById('g-input-wrap');if(inp)inp.classList.add('show');
     const gi=document.getElementById('gi');if(gi){gi.focus();gi.onkeydown=e=>{if(e.key==='Enter')sendGany();};}
   },1400);
+  // The relic at the heart, once per visit to the chamber: her hand gilding, then the work
+  if(!gScrub.relicDone){gScrub.relicDone=true;if(window.relicOpen&&relicOpen('ganymede',gRise))return;}
+  gRise();
 }
 window.addEventListener('wheel',gOnWheel,{passive:false});
 window.addEventListener('touchstart',gOnTouchStart,{passive:true});
@@ -3433,6 +3442,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gScreenActive()&&gS
 
 function enterGanymede(){
   if(window.trackTempleEvent) trackTempleEvent('chamber_entered_ganymede');
+  if(window.relicPrime)relicPrime('ganymede');
   const ov=document.getElementById('c-overlay');if(ov)ov.classList.remove('on');
   const db=document.getElementById('c-debate');if(db)db.classList.remove('on');
   showScreen('ganymedeScreen');
@@ -5548,6 +5558,254 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
 </script>
 <!-- ── /ARTWORK ENQUIRY MODAL ────────────────────────────────────────────── -->
 
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     THE RELIC AT THE HEART
+     At the end of each corridor, before the oracle says a word, the visitor
+     arrives at the work itself: first the artist's hand making it, then the
+     finished drawing hung in raking gold light. Found in silence, revealed
+     slowly, remembered. Additive only: two hooks (vaArrive, gArrive) hand
+     over to relicOpen() and receive the room back through the callback.
+     If a film or image cannot load, the relic steps aside and the oracle
+     rises exactly as before.
+     ══════════════════════════════════════════════════════════════════════════ -->
+<style id="relic-heart">
+#relic{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;
+  background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(22,15,7,0.97),rgba(3,2,1,0.995));
+  opacity:0;transition:opacity 1.6s ease;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#relic.on{display:flex;}
+#relic.open{opacity:1;}
+#relic.leaving{opacity:0;transition:opacity 1.4s ease;}
+#relic-wall{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 38% 46% at 50% 30%,rgba(238,220,168,0.09),transparent 72%);
+  opacity:0;transition:opacity 3s ease;}
+#relic.art #relic-wall{opacity:1;}
+#relic-stage{position:relative;display:flex;align-items:center;justify-content:center;
+  height:min(78vh,78svh);width:100%;transition:height 2s ease;}
+#relic-film,#relic-hang{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+#relic-film{height:100%;max-width:92vw;aspect-ratio:9/16;object-fit:cover;opacity:0;transition:opacity 1.6s ease;
+  -webkit-mask-image:radial-gradient(ellipse 72% 74% at 50% 50%,#000 62%,transparent 100%);
+          mask-image:radial-gradient(ellipse 72% 74% at 50% 50%,#000 62%,transparent 100%);
+  filter:brightness(.9) saturate(.92);}
+#relic.film #relic-film{opacity:1;}
+#relic.art #relic-film{opacity:0;transition:opacity 2.2s ease;}
+#relic-hang{height:100%;max-width:90vw;opacity:0;transition:opacity 2.6s ease;}
+#relic.art #relic-hang{opacity:1;}
+#relic-hang img{display:block;height:100%;width:auto;max-width:90vw;object-fit:contain;
+  box-shadow:0 34px 90px rgba(0,0,0,0.75),0 0 70px rgba(238,220,168,0.06);
+  transform:scale(1);transition:transform 18s cubic-bezier(.2,.6,.3,1);}
+#relic.art #relic-hang img{transform:scale(1.025);}
+/* Raking light: a fixed warm light from the upper left, and one slow pass of
+   light across the surface so the gold answers it. */
+#relic-rake,#relic-sweep{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;}
+#relic-rake{background:radial-gradient(ellipse 120% 90% at 0% 0%,rgba(255,216,140,0.42),rgba(255,216,140,0) 62%);}
+#relic-sweep{background:linear-gradient(105deg,rgba(255,224,160,0) 38%,rgba(255,224,160,0.55) 50%,rgba(255,224,160,0) 62%);
+  background-size:320% 100%;background-position:100% 0;opacity:0;}
+#relic.art #relic-sweep{animation:relicSweep 7.5s cubic-bezier(.45,.05,.35,1) 1.2s 1 forwards;}
+@keyframes relicSweep{0%{background-position:100% 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{background-position:0% 0;opacity:0}}
+#relic-label{margin-top:1.6rem;text-align:center;opacity:0;transition:opacity 1.8s ease;pointer-events:none;}
+#relic.label #relic-label{opacity:1;}
+#relic-name{font-family:'Almendra',serif;font-style:italic;font-size:clamp(18px,1.8vw,22px);letter-spacing:.06em;color:rgba(232,216,186,0.72);margin:0;}
+#relic-facts{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:rgba(196,158,72,0.5);margin:.55rem 0 0;line-height:1.8;}
+#relic-go{margin-top:1.8rem;background:transparent;border:none;cursor:pointer;font-family:'Cinzel',serif;font-size:9px;font-weight:300;
+  letter-spacing:.42em;text-transform:uppercase;color:rgba(196,158,72,0.55);padding:.8rem 1.4rem;opacity:0;transition:opacity 1.6s ease,color .4s ease;}
+#relic.ready #relic-go{opacity:1;}
+#relic-go:hover,#relic-go:focus-visible{color:rgba(238,220,168,0.9);outline:none;}
+@media (max-width:768px){
+  #relic-stage{height:min(66vh,66svh);}
+  #relic.film:not(.art) #relic-stage{height:min(80vh,80svh);}
+  #relic-label{margin-top:1.2rem;}
+}
+@media (prefers-reduced-motion:reduce){
+  #relic-hang img,#relic.art #relic-hang img{transform:none;transition:none;}
+  #relic.art #relic-sweep{animation:none;}
+}
+/* The generated films carry a maker's mark in their lower right corner. On
+   wide screens it can show; a soft fall of shadow in that corner takes it out
+   of the room without moving the film. Phones already lose it to the frame. */
+@media (orientation:landscape){
+  .t-video-wrap::after,#va-corridor-bg::after{content:'';position:absolute;right:0;bottom:0;width:24%;height:24%;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse 100% 100% at 100% 100%,rgba(3,2,1,0.97) 0%,rgba(3,2,1,0.88) 30%,rgba(3,2,1,0) 72%);}
+}
+</style>
+
+<div id="relic" role="dialog" aria-label="The work">
+  <div id="relic-wall"></div>
+  <div id="relic-stage">
+    <video id="relic-film" muted playsinline preload="none" aria-hidden="true"></video>
+    <div id="relic-hang">
+      <img id="relic-img" alt=""/>
+      <div id="relic-rake"></div>
+      <div id="relic-sweep"></div>
+    </div>
+  </div>
+  <div id="relic-label">
+    <p id="relic-name"></p>
+    <p id="relic-facts"></p>
+  </div>
+  <button id="relic-go" type="button">Approach</button>
+</div>
+
+<script>
+(function(){
+  const BASE_RAW='https://raw.githubusercontent.com/ellisliu7/ancient-temenos-assets/main/';
+  const BASE_CDN='https://cdn.jsdelivr.net/gh/ellisliu7/ancient-temenos-assets@main/';
+  const WORKS={
+    venus:{
+      film:BASE_CDN+'Venus_timelapse.mp4',
+      art:BASE_RAW+'Venus_Artwork.jpg',
+      name:'Venus',
+      facts:'2026 · Original graphite, charcoal & gold on paper',
+      alt:'Venus, graphite, charcoal and gold on paper',
+      screen:'venusApproach'
+    },
+    ganymede:{
+      film:BASE_CDN+'Ganymede_WIP.mp4',
+      art:BASE_RAW+'Ganymede_gold.jpg',
+      name:'Ganymede',
+      facts:'2026 · Original graphite, charcoal & gold on paper',
+      alt:'Ganymede, graphite, charcoal and gold on paper',
+      screen:'ganymedeScreen'
+    }
+  };
+  const FILM_RATE=1.4;          // a nineteen-second time-lapse, held for about fourteen
+  const FILM_WAIT_MS=3500;      // how long the hand may keep the room waiting to load
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const el=id=>document.getElementById(id);
+  const primed={};
+  let cur=null;                 // {key, done, phase, timers[]}
+
+  function seen(key){try{return localStorage.getItem('at_relic_seen_'+key)==='1';}catch(e){return false;}}
+  function remember(key){try{localStorage.setItem('at_relic_seen_'+key,'1');}catch(e){}}
+  function later(fn,ms){const t=setTimeout(fn,ms);if(cur)cur.timers.push(t);return t;}
+  function stillHere(){return cur&&(cur.tuning||(typeof currentScreen!=='undefined'&&currentScreen===WORKS[cur.key].screen));}
+  // Dev flags, after the Venus relic spec: ?relic=off skips it, ?relic=reset
+  // forgets what was seen, ?relic=venus or ?relic=ganymede opens it at once.
+  const FLAG=new URLSearchParams(location.search).get('relic');
+
+  // Called as a corridor begins: the work loads while the visitor walks.
+  window.relicPrime=function(key){
+    const w=WORKS[key];if(!w||cur)return;
+    if(!primed[key]){
+      primed[key]={img:new Image(),imgFail:false};
+      primed[key].img.onerror=()=>{primed[key].imgFail=true;};
+      primed[key].img.src=w.art;
+    }
+    const v=el('relic-film');
+    if(v&&!reduced&&v.getAttribute('src')!==w.film){v.preload='auto';v.src=w.film;try{v.load();}catch(e){}}
+  };
+
+  // Called on arrival. Returns true if the relic takes the room; it then
+  // calls done() when the visitor turns toward the oracle.
+  window.relicOpen=function(key,done,tuning){
+    const w=WORKS[key];const root=el('relic');
+    if(!w||!root||cur||FLAG==='off')return false;
+    if(primed[key]&&primed[key].imgFail)return false;
+    relicPrime(key);
+    cur={key,done,phase:'film',timers:[],tuning:!!tuning};
+    el('relic-img').src=w.art;el('relic-img').alt=w.alt;
+    el('relic-name').textContent=w.name;
+    el('relic-facts').textContent=w.facts;
+    const v=el('relic-film');
+    if(v&&v.getAttribute('src')!==w.film&&!reduced){v.src=w.film;try{v.load();}catch(e){}}
+    root.className='on';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('open')));
+    if(reduced){later(showArt,1400);return true;}
+    // The hand, if it is ready in time. Otherwise the work alone.
+    const start=Date.now();
+    const tryFilm=()=>{
+      if(!stillHere()){finish(true);return;}
+      if(cur.phase!=='film')return;
+      if(v&&v.readyState>=3){
+        try{v.currentTime=0;v.playbackRate=FILM_RATE;}catch(e){}
+        const p=v.play();
+        if(p&&p.catch)p.catch(()=>showArt());
+        root.classList.add('film');
+        v.ontimeupdate=()=>{if(cur&&cur.phase==='film'&&v.duration&&v.currentTime>=v.duration-2.4)showArt();};
+        v.onended=()=>showArt();
+        v.onerror=()=>showArt();
+        return;
+      }
+      if(Date.now()-start>FILM_WAIT_MS){showArt();return;}
+      later(tryFilm,250);
+    };
+    later(tryFilm,1200);
+    return true;
+  };
+
+  function showArt(){
+    if(!cur||cur.phase!=='film')return;
+    if(!stillHere()){finish(true);return;}
+    const root=el('relic');
+    const img=el('relic-img');
+    const go=()=>{
+      if(!cur||cur.phase!=='film')return;
+      cur.phase='art';
+      root.classList.add('art');
+      later(()=>{const v=el('relic-film');if(v){try{v.pause();}catch(e){}}},2400);
+      later(()=>root.classList.add('label'),2200);
+      later(()=>{if(!cur)return;cur.phase='ready';root.classList.add('ready');},seen(cur.key)?2600:4200);
+    };
+    if(img.complete&&img.naturalWidth>0){go();return;}
+    img.onload=go;
+    img.onerror=()=>finish(false);
+    // A drawing that will not arrive must not keep the oracle waiting.
+    later(()=>{if(cur&&cur.phase==='film')finish(false);},8000);
+  }
+
+  function advance(){
+    if(!cur)return;
+    if(cur.phase==='film'){showArt();return;}
+    if(cur.phase==='art'){cur.phase='ready';el('relic').classList.add('label','ready');return;}
+    if(cur.phase==='ready')finish(false);
+  }
+
+  function finish(silent){
+    if(!cur)return;
+    const c=cur;cur=null;
+    c.timers.forEach(clearTimeout);
+    const root=el('relic');
+    const v=el('relic-film');
+    if(v){v.ontimeupdate=null;v.onended=null;v.onerror=null;}
+    if(!silent&&c.phase!=='film')remember(c.key);
+    root.classList.add('leaving');
+    setTimeout(()=>{
+      root.className='';
+      if(v){try{v.pause();}catch(e){}}
+      el('relic-img').onload=null;el('relic-img').onerror=null;
+    },1500);
+    if(!silent&&typeof c.done==='function')setTimeout(c.done,500);
+  }
+
+  const root=el('relic');
+  root.addEventListener('click',e=>{e.stopPropagation();advance();});
+  el('relic-go').addEventListener('click',e=>{e.stopPropagation();if(cur){if(cur.phase==='film')showArt();else finish(false);}});
+  window.addEventListener('keydown',e=>{
+    if(!cur||e.target===el('relic-go'))return;
+    if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();advance();}
+  });
+  // A step forward with the wheel or a swipe, once the work has been seen.
+  let wheelAcc=0,touchY=null;
+  root.addEventListener('wheel',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(!cur||cur.phase!=='ready')return;
+    wheelAcc+=Math.max(0,e.deltaY);
+    if(wheelAcc>140){wheelAcc=0;finish(false);}
+  },{passive:false});
+  root.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;e.stopPropagation();},{passive:true});
+  root.addEventListener('touchmove',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(touchY===null||!cur||cur.phase!=='ready')return;
+    if(touchY-e.touches[0].clientY>70){touchY=null;finish(false);}
+  },{passive:false});
+  // Leaving the chamber mid-reveal closes the relic without calling the oracle.
+  const rb=el('returnBtn');
+  if(rb)rb.addEventListener('click',()=>{if(cur)finish(true);},true);
+  if(FLAG==='reset'){try{localStorage.removeItem('at_relic_seen_venus');localStorage.removeItem('at_relic_seen_ganymede');}catch(e){}}
+  if(WORKS[FLAG])setTimeout(()=>{relicPrime(FLAG);relicOpen(FLAG,null,true);},800);
+})();
+</script>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
      MOBILE REFINEMENTS
