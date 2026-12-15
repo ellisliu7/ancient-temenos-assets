@@ -6190,9 +6190,9 @@ html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
       L.classList.add('on');L.setAttribute('aria-hidden','false');document.body.classList.add('loupe-open');
       requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.add('open')));
       if(!raf)raf=requestAnimationFrame(frame);
-      const deep=Math.min(sMax*.62,sFit*4.6);
-      if(reduced){s=deep;aim(focus[0],focus[1],deep);s=ts;tx=ttx;ty=tty;mode='rest';}
-      else setTimeout(()=>{if(mode!=='intro')return;ease=.018;aim(focus[0],focus[1],deep);
+      const dz=Math.min(sMax*.62,sFit*4.6);
+      if(reduced){s=dz;aim(focus[0],focus[1],dz);s=ts;tx=ttx;ty=tty;mode='rest';}
+      else setTimeout(()=>{if(mode!=='intro')return;ease=.018;aim(focus[0],focus[1],dz);
         setTimeout(()=>{if(mode==='intro'){mode='rest';t0=performance.now();ease=.02;}},5200);},900);
       setTimeout(showHint,1600);
       setTimeout(()=>back.focus({preventScroll:true}),400);
@@ -6244,8 +6244,8 @@ html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
     if(pts.size===2){const a=[...pts.values()];pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};}
     const now=Date.now();
     if(pts.size===1&&now-lastTap<300){ // a double tap goes in, or steps back out
-      const deep=Math.min(sMax*.62,sFit*4.6);
-      if(ts<(sFit+deep)/2)zoomAt(e.clientX,e.clientY,deep/ts);else aim(.5,.5,sFit);
+      const dz=Math.min(sMax*.62,sFit*4.6);
+      if(ts<(sFit+dz)/2)zoomAt(e.clientX,e.clientY,dz/ts);else aim(.5,.5,sFit);
       ease=.1;lastTap=0;
     }else lastTap=now;
   });
