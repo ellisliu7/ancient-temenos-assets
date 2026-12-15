@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>(function(){try{var t=new URLSearchParams(location.search).get('title');if(/^(inscription|manuscript|quiet)$/.test(t||''))document.documentElement.setAttribute('data-title',t);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Ancient Temenos · The offering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Cormorant+Unicase:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Cormorant+Unicase:wght@400;500&family=Cormorant+SC:wght@400;500&family=Cinzel:wght@400&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;background:#050302;color:rgba(242,232,210,0.94);overflow:hidden;font-family:'Cormorant',serif;-webkit-font-smoothing:antialiased;}
@@ -225,5 +226,15 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   words.forEach((w,i)=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;sp.style.transitionDelay=(i*0.16)+'s';al.appendChild(sp);if(i<words.length-1)al.appendChild(document.createTextNode(' '));});})();
 function done(){carry.classList.add('on');take.classList.add('on');}
 </script>
+<style id="title-directions">
+/* Three quieter title directions (15 Dec), chosen with ?title=inscription|manuscript|quiet. */
+html[data-title] #altar>h1{animation-name:enter;}
+html[data-title="inscription"] h1{font-family:'Cinzel',serif;font-weight:400;text-transform:uppercase;font-size:clamp(26px,2.8vw,40px);letter-spacing:.36em;line-height:1.2;color:rgba(226,206,160,0.9);}
+html[data-title="manuscript"] h1{font-family:'Cormorant SC',serif;font-weight:400;font-size:clamp(28px,3vw,44px);letter-spacing:.14em;line-height:1.1;color:rgba(232,218,188,0.92);}
+html[data-title="manuscript"] h1::first-letter{font-family:'Cormorant Unicase',serif;font-weight:500;font-size:1.9em;line-height:.8;color:rgba(240,200,110,1);text-shadow:0 0 14px rgba(255,180,70,.35);}
+html[data-title="quiet"] h1{font-family:'Cormorant SC',serif;font-weight:400;font-size:clamp(20px,2vw,28px);letter-spacing:.5em;line-height:1.3;color:rgba(222,196,140,0.82);}
+html[data-title] .ask{font-size:clamp(18px,1.7vw,23px);}
+html[data-title] form button[type=submit]{font-size:17px !important;}
+</style>
 </body>
 </html>
