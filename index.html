@@ -1822,29 +1822,7 @@ function initFoyer(){
     foyerEl.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)aim(t.clientX,t.clientY);},{passive:true});
     (function drift(){cx+=(tx-cx)*0.08;cy+=(ty-cy)*0.08;candle.style.transform='translate('+cx+'px,'+cy+'px)';if(document.body.contains(candle))requestAnimationFrame(drift);})();
     setTimeout(()=>candle.classList.add('lit'),1200);
-    /* An ember for a cursor, leaving a faint trail of gold dust. Fine pointers only. */
-    if(matchMedia('(hover:hover) and (pointer:fine)').matches && !document.getElementById('foyer-ember')){
-      const ember=document.createElement('div');ember.id='foyer-ember';ember.setAttribute('data-head','flame');
-      const trail=document.createElement('canvas');trail.id='foyer-trail';
-      document.body.appendChild(trail);document.body.appendChild(ember);
-      const tc=trail.getContext('2d');let dust=[],mx=-99,my=-99,lx=-99,ly=-99;
-      const fit=()=>{trail.width=innerWidth;trail.height=innerHeight;};fit();addEventListener('resize',fit);
-      const onFoyer=()=>!document.body.classList.contains('offering-open');
-      document.addEventListener('pointermove',e=>{
-        mx=e.clientX;my=e.clientY;ember.style.transform='translate('+mx+'px,'+my+'px)';
-        ember.classList.toggle('near',!!(e.target.closest&&e.target.closest('.altar-label,[id^="altar-"],button,a,input,textarea')));
-        const d=Math.hypot(mx-lx,my-ly);
-        if(d>3){for(let i=0;i<Math.min(3,d/6);i++)dust.push({x:mx+(Math.random()-.5)*4,y:my+(Math.random()-.5)*4,vy:-0.15-Math.random()*0.25,vx:(Math.random()-.5)*0.2,a:0.55,r:0.6+Math.random()*1.1});lx=mx;ly=my;}
-      });
-      document.documentElement.addEventListener('pointerleave',()=>{mx=-99;});
-      (function burn(){
-        const on=onFoyer();ember.style.display=on&&mx>-50?'block':'none';trail.style.display=on?'block':'none';
-        tc.clearRect(0,0,trail.width,trail.height);
-        dust=dust.filter(p=>(p.a-=0.012)>0);
-        for(const p of dust){p.x+=p.vx;p.y+=p.vy;tc.fillStyle='rgba(255,'+(190+Math.random()*40|0)+',110,'+p.a+')';tc.beginPath();tc.arc(p.x,p.y,p.r,0,6.283);tc.fill();}
-        requestAnimationFrame(burn);
-      })();
-    }
+    window.lightEmber&&window.lightEmber();
   }
 }
 
@@ -6555,6 +6533,37 @@ html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
   }
   requestAnimationFrame(frame);
 })();
+</script>
+<script>
+/* The flame cursor, with its faint trail of gold dust. Fine pointers only.
+   Lit on every page from the first moment (the native cursor is hidden
+   everywhere), so it never goes missing on the opening, a chamber, a relic
+   or the close look. */
+window.lightEmber=function(){
+    if(document.documentElement.hasAttribute('data-look')&&matchMedia('(hover:hover) and (pointer:fine)').matches && !document.getElementById('foyer-ember')){
+      const ember=document.createElement('div');ember.id='foyer-ember';ember.setAttribute('data-head','flame');
+      const trail=document.createElement('canvas');trail.id='foyer-trail';
+      document.body.appendChild(trail);document.body.appendChild(ember);
+      const tc=trail.getContext('2d');let dust=[],mx=-99,my=-99,lx=-99,ly=-99;
+      const fit=()=>{trail.width=innerWidth;trail.height=innerHeight;};fit();addEventListener('resize',fit);
+      const onFoyer=()=>true;
+      document.addEventListener('pointermove',e=>{
+        mx=e.clientX;my=e.clientY;ember.style.transform='translate('+mx+'px,'+my+'px)';
+        ember.classList.toggle('near',!!(e.target.closest&&e.target.closest('.altar-label,[id^="altar-"],button,a,input,textarea')));
+        const d=Math.hypot(mx-lx,my-ly);
+        if(d>3){for(let i=0;i<Math.min(3,d/6);i++)dust.push({x:mx+(Math.random()-.5)*4,y:my+(Math.random()-.5)*4,vy:-0.15-Math.random()*0.25,vx:(Math.random()-.5)*0.2,a:0.55,r:0.6+Math.random()*1.1});lx=mx;ly=my;}
+      });
+      document.documentElement.addEventListener('pointerleave',()=>{mx=-99;});
+      (function burn(){
+        const on=onFoyer();ember.style.display=on&&mx>-50?'block':'none';trail.style.display=on?'block':'none';
+        tc.clearRect(0,0,trail.width,trail.height);
+        dust=dust.filter(p=>(p.a-=0.012)>0);
+        for(const p of dust){p.x+=p.vx;p.y+=p.vy;tc.fillStyle='rgba(255,'+(190+Math.random()*40|0)+',110,'+p.a+')';tc.beginPath();tc.arc(p.x,p.y,p.r,0,6.283);tc.fill();}
+        requestAnimationFrame(burn);
+      })();
+    }
+};
+(function(){const go=()=>window.lightEmber();if(document.body)go();else document.addEventListener('DOMContentLoaded',go);})();
 </script>
 </body>
 </html>
