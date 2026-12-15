@@ -284,5 +284,10 @@ html[data-title="manuscript"] h1::first-letter{color:rgba(206,160,74,0.95);text-
 #breath.on{opacity:1;transform:translate(-50%,-50%) scale(1.08);}
 @media (prefers-reduced-motion:reduce){#rising .ch{transition:none}#breath{display:none}}
 </style>
+<style id="film-size">
+/* El, 15 Dec: the film felt too big. About half the screen height now. */
+#answer video,#answer img{height:min(50vh,460px);max-width:80vw;}
+@media (max-width:600px){#answer video,#answer img{height:auto;width:min(78vw,380px);max-height:52vh;}}
+</style>
 </body>
 </html>
