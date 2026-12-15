@@ -692,7 +692,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
 
 <!-- ══ THRESHOLD ══ -->
 <div class="screen active visible" id="threshold">
-  <div class="t-video-wrap"><video autoplay muted loop playsinline preload="auto">    <source src="https://cdn.jsdelivr.net/gh/ellisliu7/ancient-temenos-assets@main/Main_Page.mp4" type="video/mp4">
+  <div class="t-video-wrap"><video autoplay muted loop playsinline preload="auto">    <source src="art/opening-gold.mp4" data-portrait="art/opening-gold-portrait.mp4" data-ai="https://cdn.jsdelivr.net/gh/ellisliu7/ancient-temenos-assets@main/Main_Page.mp4" type="video/mp4">
 </video></div>
   <div class="t-vignette"></div>
   <div class="t-hush" aria-hidden="true"></div>
@@ -723,7 +723,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
 <!-- ══ FOYER (REBUILT) ══ -->
 <div class="screen" id="foyer">
   <video id="foyer-hall-video" muted playsinline preload="auto" loop>
-    <source src="https://raw.githubusercontent.com/ellisliu7/ancient-temenos-assets/main/Foyer_Current.mp4" type="video/mp4">
+    <source src="art/foyer-drawings.mp4" data-portrait="art/foyer-drawings-portrait.mp4" data-ai="https://raw.githubusercontent.com/ellisliu7/ancient-temenos-assets/main/Foyer_Current.mp4" type="video/mp4">
   </video>
   <canvas id="foyer-hall-canvas"></canvas>
   <div id="foyer-vignette"></div>
@@ -822,7 +822,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
 <div class="screen" id="venusApproach" style="justify-content:flex-start;overflow:hidden;">
   <div id="va-corridor-bg">
     <video id="va-video" muted playsinline preload="auto">
-      <source src="https://raw.githubusercontent.com/ellisliu7/ancient-temenos-assets/main/Venus.mp4" type="video/mp4">
+      <source src="art/venus-approach.mp4" data-portrait="art/venus-approach-portrait.mp4" data-ai="https://raw.githubusercontent.com/ellisliu7/ancient-temenos-assets/main/Venus.mp4" type="video/mp4">
     </video>
   </div>
   <div id="va-haze"></div>
@@ -928,7 +928,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
 <div class="screen" id="ganymedeScreen" style="justify-content:flex-start;overflow:hidden;">
   <div id="g-cave-bg">
     <video id="g-cave-video" muted playsinline preload="auto">
-      <source src="https://raw.githubusercontent.com/ellisliu7/ancient-temenos-assets/main/Ganymede_Dolly_final.mp4" type="video/mp4">
+      <source src="art/ganymede-approach.mp4" data-portrait="art/ganymede-approach-portrait.mp4" data-ai="https://raw.githubusercontent.com/ellisliu7/ancient-temenos-assets/main/Ganymede_Dolly_final.mp4" type="video/mp4">
     </video>
   </div>
   <div id="g-cave-haze"></div>
@@ -988,6 +988,26 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
     </div>
   </div>
 </div>
+
+<script id="own-art">
+/* El, 15 Dec: the AI scenes go; the temple is built from her own drawings.
+   Each scene is a camera move filmed on her Venus and Ganymede scans (no AI).
+   Phones in portrait get portrait films, since the drawings are portrait.
+   ?art=ai brings the old generated scenes back, for comparison only. */
+(function(){
+  const q=new URLSearchParams(location.search);
+  const ai=q.get('art')==='ai';
+  const portrait=matchMedia('(orientation:portrait) and (max-width:900px)').matches;
+  document.documentElement.classList.toggle('own-art',!ai);
+  document.documentElement.classList.toggle('art-portrait',!ai&&portrait);
+  document.querySelectorAll('source[data-ai]').forEach(src=>{
+    const want=ai?src.dataset.ai:(portrait&&src.dataset.portrait?src.dataset.portrait:null);
+    if(!want)return;
+    src.setAttribute('src',want);
+    const v=src.parentElement;try{v.load();}catch(e){}
+  });
+})();
+</script>
 <!-- WISHING WELL -->
 <div id="wellOverlay">
   <div style="position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none;">
@@ -2164,7 +2184,7 @@ function corridorRelease(scrub){
 }
 
 // ══ VENUS APPROACH — scroll-scrub corridor (same grammar as Ganymede) ══
-let vaScrub={target:0,current:0,dur:5.2,raf:null,arrived:false,carried:false,_stallT:null};
+let vaScrub={target:0,current:0,dur:6,raf:null,arrived:false,carried:false,_stallT:null};
 let vaTouchY=null;
 
 function vaVid(){return document.getElementById('va-video');}
@@ -2243,7 +2263,7 @@ function enterVenusApproach(){
   foyerActive=false;
   vaCancelSettle();
   corridorRelease(vaScrub);
-  vaScrub={target:0,current:0,dur:5.2,raf:null,arrived:false,carried:false,_stallT:null};
+  vaScrub={target:0,current:0,dur:6,raf:null,arrived:false,carried:false,_stallT:null};
   vaTouchY=null;
   const v=vaVid();
   if(v){
@@ -3498,7 +3518,7 @@ function makeDust(initial){
 }
 
 /* == GANYMEDE — scroll-scrub approach engine == */
-let gScrub={target:0,current:0,dur:8,raf:null,arrived:false,hinted:false,carried:false,_stallT:null};
+let gScrub={target:0,current:0,dur:7,raf:null,arrived:false,hinted:false,carried:false,_stallT:null};
 let gTouchY=null;
 function gVid(){return document.getElementById('g-cave-video');}
 function gScreenActive(){const s=document.getElementById('ganymedeScreen');return s&&s.classList.contains('active');}
@@ -3599,7 +3619,7 @@ function enterGanymede(){
   if(['ganymede','all'].includes(_gp.get('mock'))||_gp.get('reset')!==null){try{localStorage.removeItem('temenos_sigil_key');}catch(e){}}
   gHistory=[];gExchangeCount=0;gDustParticles=[];
   corridorRelease(gScrub);
-  gScrub={target:0,current:0,dur:8,raf:null,arrived:false,hinted:false,carried:false,_stallT:null};
+  gScrub={target:0,current:0,dur:7,raf:null,arrived:false,hinted:false,carried:false,_stallT:null};
   const bg=document.getElementById('g-cave-bg');
   const vid=gVid();
   const gold=document.getElementById('g-gold-bg');
@@ -6673,6 +6693,12 @@ html[data-title="inscription"] #relic-paths .rp-enquire,html[data-title="manuscr
 html[data-title="manuscript"] #relic-name,html[data-title="manuscript"] #relic.label #relic-name{
   font-size:clamp(24px,2vw,30px) !important;color:rgba(222,206,172,0.86) !important;filter:url(#aged-ink) drop-shadow(0 1px 1px rgba(0,0,0,.9)) !important;}
 html[data-title="manuscript"] #relic-name::first-letter{color:rgba(206,160,74,0.95);text-shadow:0 0 8px rgba(190,130,50,.22);font-size:2.2em;}
+</style>
+<style id="own-art-css">
+/* Portrait films fill a phone screen: undo the 16:9 band the AI films needed. */
+html.art-portrait #va-corridor-bg video,html.art-portrait #g-cave-video{
+  position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:cover;-webkit-mask-image:none;mask-image:none;}
+html.own-art .t-video-wrap video{object-position:center center;}
 </style>
 </body>
 </html>
