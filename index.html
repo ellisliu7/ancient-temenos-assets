@@ -486,6 +486,11 @@ html[data-look="kintsugi"] #foyer-title h1,html[data-look="kintsugi"] #foyer .al
 html[data-look="kintsugi"] #foyer-title.arrived h1,html[data-look="kintsugi"] #foyer .altar-label.arrived:not(.al-veiled) .al-name{filter:url(#aged-ink) drop-shadow(0 1px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 14px rgba(0,0,0,0.75));opacity:1;}
 html[data-look="kintsugi"] #foyer-title.arrived p,html[data-look="kintsugi"] #foyer .altar-label.arrived .al-intent,html[data-look="kintsugi"] #foyer-choose.arrived .fc-council-line{filter:url(#aged-ink-fine);}
 html[data-look="kintsugi"] #foyer-title h1,html[data-look="kintsugi"] #foyer .altar-label .al-name{color:rgba(236,222,190,0.97) !important;}
+#foyer-glyph{display:none;}
+html[data-look="kintsugi"] #foyer-glyph{display:block;position:absolute;left:50%;top:19%;height:clamp(110px,26vh,250px);width:auto;transform:translateX(-50%);z-index:4;pointer-events:none;opacity:0;clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 2px rgba(0,0,0,0.85)) drop-shadow(0 0 16px rgba(0,0,0,0.6)) drop-shadow(0 0 10px rgba(255,190,90,0.35));transition:clip-path 2.8s cubic-bezier(.45,.05,.2,1),opacity 1.2s ease;}
+html[data-look="kintsugi"] #foyer-glyph.arrived{clip-path:inset(0 0 0 0);animation:glyphBreathe 7s ease-in-out 3.2s infinite;}
+@keyframes glyphBreathe{0%,100%{opacity:.94}50%{opacity:.7}}
+@media (max-width:700px){html[data-look="kintsugi"] #foyer-glyph{top:13.5%;height:clamp(88px,14vh,128px);}}
 html[data-look="kintsugi"] #foyer-looklayer{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 55%,rgba(0,0,0,0.55) 100%);}
 html[data-look="kintsugi"] #foyer-looklayer svg{position:absolute;inset:0;width:100%;height:100%;}
 #foyer-looklayer svg{display:none;}
@@ -728,6 +733,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
     </filter>
   </svg>
   <div id="foyer-looklayer" aria-hidden="true"><svg viewBox="0 0 1000 600" preserveAspectRatio="none"><path pathLength="1" d="M0,540 L120,522 L168,548 L262,516 L330,531 L404,502 L452,514"/><path pathLength="1" d="M1000,560 L902,536 L861,552 L776,520 L712,534 L640,508 L588,519"/></svg></div>
+  <img id="foyer-glyph" src="glyphs/glyph-01.png" alt="" aria-hidden="true">
 
   <div class="foyer-altar" id="altar-venus"
     onmouseenter="foyerHover('venus')" onmouseleave="foyerLeave('venus')"
@@ -1784,6 +1790,7 @@ function initFoyer(){
   show('persephone-label',1800);
   show('psyche-label',2050);
   show('foyer-choose',2600);
+  if(document.documentElement.getAttribute('data-look')==='kintsugi')show('foyer-glyph',3000);
   /* The held light. Only in the preview looks; it eases toward the hand. */
   if(document.documentElement.hasAttribute('data-look')){
     const foyerEl=document.getElementById('foyer'),candle=document.getElementById('foyer-candle');
