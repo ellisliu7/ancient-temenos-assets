@@ -6018,9 +6018,12 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
   window.addEventListener('message',e=>{
     const veil=el('offering-veil');const f=veil.querySelector('iframe');
     if(!f||e.source!==f.contentWindow||e.origin!==location.origin||!e.data||e.data.temenos!=='return')return;
-    backToTemple();
-    veil.classList.remove('open');
-    setTimeout(()=>{veil.className='';veil.innerHTML='';document.body.classList.remove('offering-open');},1500);
+    // The work steps away unseen behind the offering, the temple returns, then the offering lifts.
+    if(cur){const c=cur;cur=null;c.timers.forEach(clearTimeout);}
+    const r=el('relic');r.className='';const v=el('relic-film');if(v){try{v.pause();}catch(_){}}
+    if(typeof goReturn==='function')goReturn();
+    setTimeout(()=>veil.classList.remove('open'),900);
+    setTimeout(()=>{veil.className='';veil.innerHTML='';document.body.classList.remove('offering-open');},2400);
   });
   // Leaving the chamber mid-reveal closes the relic without calling the oracle.
   const rb=el('returnBtn');
