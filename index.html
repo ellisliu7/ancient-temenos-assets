@@ -5716,7 +5716,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
 #relic-film{height:100%;max-width:92vw;aspect-ratio:9/16;object-fit:cover;opacity:0;transition:opacity 1.6s ease;
   -webkit-mask-image:radial-gradient(ellipse 72% 74% at 50% 50%,#000 62%,transparent 100%);
           mask-image:radial-gradient(ellipse 72% 74% at 50% 50%,#000 62%,transparent 100%);
-  filter:brightness(1.2) contrast(1.06) saturate(.92);}
+  filter:contrast(.88) brightness(1.064) saturate(.92); /* lifts the shadows by about a third, keeps the white paper from blowing out */}
 #relic.film #relic-film{opacity:1;}
 #relic.art #relic-film{opacity:0;transition:opacity 2.2s ease;}
 #relic-hang{height:100%;max-width:90vw;opacity:0;transition:opacity 2.6s ease;}
