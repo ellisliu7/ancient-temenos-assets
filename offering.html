@@ -23,8 +23,8 @@ input:focus{border-bottom-color:rgba(233,198,111,0.85);}
 button{background:transparent;border:1px solid rgba(201,154,62,0.5);color:rgba(236,222,190,0.92);font-family:'Cormorant Unicase',serif;font-size:13px;letter-spacing:.42em;padding:.8rem 2.2rem .8rem 2.6rem;cursor:pointer;transition:border-color .6s,box-shadow .6s;}
 button:hover,button:focus-visible{border-color:rgba(233,198,111,0.95);box-shadow:0 0 18px rgba(255,190,90,0.25);outline:none;}
 #rising{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,86vw);text-align:center;font-style:italic;font-size:clamp(18px,1.9vw,24px);color:rgba(242,226,180,0.9);text-shadow:0 0 12px rgba(255,190,90,0.35);pointer-events:none;opacity:0;}
-#rising.lift{animation:lift 3.2s cubic-bezier(.4,0,.2,1) forwards;}
-@keyframes lift{0%{opacity:0;transform:translate(-50%,-50%);filter:blur(0)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%);filter:blur(6px)}}
+#rising.lift{animation:lift 5.4s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes lift{0%{opacity:0;transform:translate(-50%,-50%);filter:blur(0)}14%{opacity:1;transform:translate(-50%,-50%);filter:blur(0)}58%{opacity:1;transform:translate(-50%,-52%);filter:blur(0)}100%{opacity:0;transform:translate(-50%,-170%);filter:blur(6px)}}
 #answer{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;opacity:0;pointer-events:none;transition:opacity 1.6s ease;}
 #answer.on{opacity:1;pointer-events:auto;}
 #answer video,#answer img{height:min(70vh,640px);max-width:86vw;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 58%,transparent 100%);}
@@ -36,6 +36,11 @@ body.answering::before{opacity:0;}
 .back.on{opacity:1;}
 .back:hover{color:rgba(255,226,150,0.95);}
 #dust{position:fixed;inset:0;pointer-events:none;}
+.kept{font-style:italic;font-size:clamp(13px,1.2vw,15px);letter-spacing:.05em;color:rgba(232,214,170,0.5);margin-top:-.6rem;}
+#answers{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,86vw);text-align:center;opacity:0;transition:opacity 1.8s ease;pointer-events:none;}
+#answers.on{opacity:1;}
+#answers .al{font-style:italic;font-size:clamp(19px,2vw,26px);letter-spacing:.04em;line-height:1.6;color:rgba(242,226,180,0.95);text-shadow:0 0 14px rgba(255,190,90,0.25);}
+.ph-tag{margin-top:1rem;font-family:'Cormorant Unicase',serif;font-size:11px;letter-spacing:.28em;color:rgba(255,170,120,0.85);}
 /* The rite of departure: the mark gathers into one ember, a bell (silent until El gives one), and the visitor leaves carrying it. */
 #take{opacity:0;pointer-events:none;transition:opacity 2s ease 1.6s,border-color .6s,box-shadow .6s;}
 #take.on{opacity:1;pointer-events:auto;}
@@ -74,21 +79,25 @@ body.answering::before{opacity:0;}
 
 <div class="stage fade" id="altar">
   <h1>The Offering</h1>
-  <p class="ask">Leave a line at the altar.</p>
+  <p class="ask">Write a few words: a wish, a thank you, or something to let go of.</p>
   <form id="form" autocomplete="off">
-    <input id="line" maxlength="160" placeholder="a wish, a release, a thank you" aria-label="Your line">
+    <input id="line" maxlength="160" placeholder="your words" aria-label="Your words">
     <button type="submit">OFFER</button>
   </form>
+  <p class="kept">Nothing you write is saved or sent.</p>
 </div>
 
 <div id="rising" aria-hidden="true"></div>
+<!-- The exchange: the visitor gives a few words, and El answers with a mark from her own hand.
+     PLACEHOLDER LINE: written by Claude so the moment makes sense; El to rewrite in her own words. -->
+<div id="answers" aria-live="polite"><p class="al">El answers with a mark she wrote by hand, in gold.</p><p class="ph-tag">Placeholder line · El to rewrite in her own words</p></div>
 
 <div id="answer" aria-live="polite">
   <video id="film" muted playsinline preload="auto"></video>
-  <img id="still" alt="A glyph in gold ink">
+  <img id="still" alt="A mark written by hand in gold ink">
   <div id="ph" aria-label="Placeholder glyph"></div>
-  <p class="carry" id="carry">This mark answered you. Carry it with you.</p>
-  <button id="take" type="button">TAKE YOUR MARK</button>
+  <p class="carry" id="carry">This mark was written for you.</p>
+  <button id="take" type="button">TAKE IT WITH YOU</button>
   <a class="back" id="back" href="index.html?look=kintsugi" hidden>RETURN TO THE TEMPLE</a>
 </div>
 <div id="mark-ember" aria-hidden="true"></div>
@@ -128,16 +137,19 @@ form.addEventListener('submit',e=>{
   altar.classList.add('gone');
   document.body.classList.add('answering');
   setTimeout(()=>{rising.textContent=text;rising.classList.add('lift');setTimeout(burst,500);},900);
-  setTimeout(()=>{rising.textContent='';rising.classList.remove('lift');},4300);
+  setTimeout(()=>{rising.textContent='';rising.classList.remove('lift');},6400);
+  const ans=document.getElementById('answers');
+  setTimeout(()=>ans.classList.add('on'),reduce?2600:5900);
+  setTimeout(()=>ans.classList.remove('on'),reduce?5200:9600);
   const g=(forced>=1&&forced<=GLYPHS.length)?GLYPHS[forced-1]:REAL[Math.floor(Math.random()*REAL.length)];
   given=g;
-  if(g.real)still.src=g.still;
+  if(g.real){still.src=g.still;film.preload='auto';film.src=g.film;try{film.load();}catch(e){}}
   setTimeout(()=>{
     answer.classList.add('on');
-    if(!g.real){film.style.display='none';ph.style.display='flex';ph.textContent='Placeholder · glyph '+String(g.n).padStart(2,'0')+' · your ink goes here';done();return;}
+    if(!g.real){film.style.display='none';ph.style.display='flex';ph.textContent='Placeholder · mark '+String(g.n).padStart(2,'0')+' · your ink goes here';done();return;}
     if(reduce){film.style.display='none';still.style.display='block';done();return;}
-    film.poster='';film.src=g.film;film.play().catch(()=>{film.style.display='none';still.style.display='block';done();});
-  },3800);
+    film.poster='';if(film.getAttribute('src')!==g.film)film.src=g.film;film.play().catch(()=>{film.style.display='none';still.style.display='block';done();});
+  },reduce?5600:10800);
 });
 film.addEventListener('ended',done);
 

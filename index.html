@@ -697,7 +697,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
   <div class="t-vignette"></div>
   <div class="t-content">
     <h1 class="t-main-title">Ancient Temenos</h1>
-    <p class="t-main-sub">A sanctuary of art, myth, memory and divinity</p>
+    <p class="t-main-sub">Drawings by El, in graphite, charcoal and gold</p>
   </div>
   <button class="t-enter-btn" onclick="enterSanctuary()">Enter the Sanctuary</button>
   <div id="scroll-hint" style="position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:.4rem;opacity:0;animation:fadeUp 1.2s ease 0.2s forwards;pointer-events:none;">
@@ -797,7 +797,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
   </div>
     <!-- Bottom tagline -->
   <div id="foyer-choose">
-    <span class="fc-council-line">Walk to the door that calls you.</span>
+    <span class="fc-council-line">Choose a statue to step inside.</span>
   </div>
 
   <!-- Council input — bottom center -->
@@ -823,7 +823,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
     </video>
   </div>
   <div id="va-haze"></div>
-  <div id="va-scroll-hint"><span>Come closer.</span><span id="va-hint-secondary" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.5em;text-transform:uppercase;color:rgba(238,220,168,0.88);display:block;margin-top:.6rem;opacity:1;transition:opacity 2s ease;">scroll to approach</span><span class="va-hint-chev">⌄</span></div>
+  <div id="va-scroll-hint"><span>Come closer.</span><span id="va-hint-secondary" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.5em;text-transform:uppercase;color:rgba(238,220,168,0.88);display:block;margin-top:.6rem;opacity:1;transition:opacity 2s ease;">scroll to walk closer</span><span class="va-hint-chev">⌄</span></div>
   <div id="va-oracle-glass"></div>
   <!-- Venus conversation glass — rises within the corridor at arrival -->
   <div id="va-glass">
@@ -932,7 +932,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
   <canvas id="g-rays-canvas"></canvas>
   <canvas id="g-dust-canvas"></canvas>
   <div id="g-gold-bg"></div>
-  <div id="g-scroll-hint"><span>Scroll to approach Ganymede</span><span class="g-hint-chev">⌄</span></div>
+  <div id="g-scroll-hint"><span id="g-hint-text">Scroll to walk closer</span><span class="g-hint-chev">⌄</span></div>
   <div id="g-glass">
   <div id="g-convo">
     <div id="g-invitation">
@@ -1807,8 +1807,8 @@ function initFoyer(){
   show('foyer-choose',2600);
   if(document.documentElement.getAttribute('data-look')==='kintsugi'){
     const km=window.temenosKeeperMark&&temenosKeeperMark();
-    if(km){const gi=document.getElementById('foyer-glyph');gi.src=km.still;gi.classList.add('keeper');setTimeout(()=>{const k=document.getElementById('foyer-keeper');if(k)k.classList.add('on');},5800);}
-    show('foyer-glyph',3000);
+    // The sky stays empty until a visitor has taken a mark; then theirs is written there.
+    if(km){const gi=document.getElementById('foyer-glyph');gi.src=km.still;gi.classList.add('keeper');setTimeout(()=>{const k=document.getElementById('foyer-keeper');if(k)k.classList.add('on');},5800);show('foyer-glyph',3000);}
   }
   /* The held light. Only in the preview looks; it eases toward the hand. */
   if(document.documentElement.hasAttribute('data-look')){
@@ -4525,7 +4525,7 @@ function foyerComingSoon(name){
   const toast=document.createElement('div');
   toast.className='fc-soon-toast';
   toast.style.cssText='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:"Cinzel",serif;font-size:8px;letter-spacing:.4em;color:rgba(196,158,72,0.7);text-transform:uppercase;text-align:center;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .6s ease;z-index:10;';
-  toast.textContent=name+' · not yet unveiled';
+  toast.textContent=name+' · opening soon';
   el.appendChild(toast);
   requestAnimationFrame(()=>requestAnimationFrame(()=>toast.style.opacity='1'));
   setTimeout(()=>{toast.style.opacity='0';setTimeout(()=>toast.remove(),700);},2500);
@@ -5848,8 +5848,8 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
     <button id="relic-go" type="button">Approach</button>
     <div id="relic-paths">
       <button type="button" class="rp-offer" id="relic-offer">Leave an offering</button>
-      <button type="button" class="rp-enquire" id="relic-enquire">Enquire about this work</button>
       <button type="button" id="relic-return">Return to the temple</button>
+      <button type="button" class="rp-enquire" id="relic-enquire">Enquire about this work</button>
     </div>
   </div>
 </div>
@@ -5864,7 +5864,7 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       film:BASE_CDN+'Venus_timelapse.mp4',
       art:BASE_RAW+'Venus_Artwork.jpg',
       name:'Venus',
-      facts:'2026 · Original graphite, charcoal & gold on paper',
+      facts:'Drawn by El · 2026 · graphite, charcoal & gold on paper',
       alt:'Venus, graphite, charcoal and gold on paper',
       tag:'Intuition',   // El's words, 15 Dec
       words:['the divine feminine within us','to trust the ancient wisdom that is within us'],
@@ -5874,7 +5874,7 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       film:BASE_CDN+'Ganymede_WIP.mp4',
       art:BASE_RAW+'Ganymede_gold.jpg',
       name:'Ganymede',
-      facts:'2026 · Original graphite, charcoal & gold on paper',
+      facts:'Drawn by El · 2026 · graphite, charcoal & gold on paper',
       alt:'Ganymede, graphite, charcoal and gold on paper',
       tag:'structure',   // El's words, 15 Dec
       words:['the divine masculine within us','to bring to form the intuitive vision into existence'],
@@ -5969,9 +5969,10 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       cur.phase='art';
       root.classList.add('art');
       later(()=>{const v=el('relic-film');if(v){try{v.pause();}catch(e){}}},2400);
-      later(()=>root.classList.add('label'),2200);
-      later(()=>root.classList.add('words'),3400);
-      later(()=>{if(!cur)return;cur.phase='ready';root.classList.add('ready');},seen(cur.key)?3800:5400);
+      // The work stands alone first; then its name, then her words, then the ways on.
+      later(()=>root.classList.add('label'),seen(cur.key)?2600:5200);
+      later(()=>root.classList.add('words'),seen(cur.key)?3800:7600);
+      later(()=>{if(!cur)return;cur.phase='ready';root.classList.add('ready');},seen(cur.key)?5000:10200);
     };
     const ar=()=>{if(img.naturalWidth&&img.naturalHeight)root.style.setProperty('--relic-ar',(img.naturalWidth/img.naturalHeight).toFixed(4));};
     if(img.complete&&img.naturalWidth>0){ar();go();return;}
@@ -6212,6 +6213,130 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
     setTimeout(()=>{gi.style.transition='none';gi.classList.remove('arrived');gi.src=km.still;gi.classList.add('keeper');void gi.offsetWidth;gi.style.opacity='1';gi.style.transition='';setTimeout(()=>gi.classList.add('arrived'),400);},1100);
     if(k){k.classList.remove('on');setTimeout(()=>k.classList.add('on'),4200);}
   };
+})();
+</script>
+
+<!-- ══ CLARITY & ALIVENESS (15 Dec) ═══════════════════════════════════════
+     Built to one test, El's: someone outside art, myth and tech walks through and
+     understands it. And it should feel alive, never gimmicky. The pacing follows a
+     wave: flowing (threshold, foyer), staccato (the corridor), the peak (her work),
+     lyrical (the offering), stillness (leaving). -->
+<style id="clarity-alive">
+/* Who and what, readable over the faces. */
+.t-main-sub{position:relative;isolation:isolate;color:rgba(244,230,192,0.92) !important;font-size:clamp(14px,1.5vw,19px) !important;letter-spacing:.1em !important;text-shadow:0 1px 3px rgba(0,0,0,0.95),0 0 18px rgba(0,0,0,0.9),0 0 40px rgba(0,0,0,0.75);}
+.t-main-sub::before{content:'';position:absolute;left:50%;top:50%;width:125%;height:280%;transform:translate(-50%,-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(4,3,2,0.66),rgba(4,3,2,0) 78%);z-index:-1;pointer-events:none;}
+/* A calmer foyer: the two faint chamber lines go, the two open doors breathe. */
+#foyer .altar-poem{display:none !important;}
+#altar-venus .altar-label,#altar-ganymede .altar-label{isolation:isolate;}
+#altar-venus .altar-label.arrived::before,#altar-ganymede .altar-label.arrived::before{content:'';position:absolute;left:50%;top:42%;width:240px;height:110px;transform:translate(-50%,-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,196,110,0.26),rgba(255,196,110,0) 70%);z-index:-1;pointer-events:none;animation:doorBreath 6s ease-in-out infinite;}
+@keyframes doorBreath{0%,100%{opacity:.35;transform:translate(-50%,-50%) scale(.88)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+/* On a phone the hall is a landscape band in the middle: the names sit right under it. */
+@media (max-width:768px) and (orientation:portrait){
+  #foyer .altar-label{bottom:auto !important;top:calc(50% + 28.2vw + 1rem) !important;}
+  #foyer-choose{bottom:auto !important;top:calc(50% + 28.2vw + 6.4rem) !important;}
+}
+/* The peak breathes: on wide screens the work stands alone, centred, before the words slide in. */
+@media (min-width:900px) and (orientation:landscape){
+  #relic.endmode #relic-side{transition:width 2.6s cubic-bezier(.45,.05,.25,1);}
+  #relic.endmode.art #relic-side{width:0;overflow:hidden;}
+  #relic.endmode.art.label #relic-side{width:min(30vw,26rem);overflow:visible;}
+  #relic.endmode{transition:opacity 1.6s ease,gap 2.6s cubic-bezier(.45,.05,.25,1);}
+  #relic.endmode.art:not(.label){gap:0;}
+}
+/* A glow that rises behind the work, and follows El's music once it is added. */
+#relic-stage::before{content:'';position:absolute;left:50%;top:50%;width:150%;height:130%;transform:translate(-50%,-50%) scale(.82);background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,200,120,0.17),rgba(255,170,80,0.05) 45%,rgba(255,170,80,0) 72%);opacity:0;transition:opacity 6s ease 1.2s,transform 10s ease 1.2s;pointer-events:none;}
+#relic.art #relic-stage::before{opacity:calc(.8 + var(--tm-level,0) * .6);transform:translate(-50%,-50%) scale(1);}
+#relic.ready #relic-stage::before{animation:peakBreath 8s ease-in-out infinite;}
+@keyframes peakBreath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+/* Enquiring stays possible, quietly, after the other two ways on. */
+#relic-paths .rp-enquire{font-size:10px !important;letter-spacing:.3em !important;color:rgba(222,188,112,0.52) !important;opacity:0;transition:opacity 1.6s ease 2.6s,color .4s ease;}
+#relic.ready #relic-paths .rp-enquire{opacity:1;}
+#relic-paths .rp-enquire:hover,#relic-paths .rp-enquire:focus-visible{color:rgba(255,230,170,0.9) !important;}
+/* The living light: breathing warmth, slow gold dust, and light that gathers at the flame. */
+#alive{position:fixed;inset:0;width:100%;height:100%;z-index:89;pointer-events:none;mix-blend-mode:screen;}
+@media (prefers-reduced-motion:reduce){#altar-venus .altar-label.arrived::before,#altar-ganymede .altar-label.arrived::before,#relic.ready #relic-stage::before{animation:none;}}
+</style>
+<canvas id="alive" aria-hidden="true"></canvas>
+<script>
+(function(){
+  /* El's own music, when she has it: set TEMENOS_MUSIC to its file and the light
+     follows it (it starts on the visitor's first tap). Never a third-party track. */
+  const TEMENOS_MUSIC='';
+  window.temenosLevel=0;
+  window.temenosMusic=function(url){
+    try{
+      const a=new Audio(url);a.loop=true;a.crossOrigin='anonymous';
+      const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+      const an=ac.createAnalyser();an.fftSize=512;ac.createMediaElementSource(a).connect(an);an.connect(ac.destination);
+      const buf=new Uint8Array(an.fftSize);
+      (function lv(){an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const d=(buf[i]-128)/128;s+=d*d;}
+        const r=Math.min(1,Math.sqrt(s/buf.length)*4);window.temenosLevel=window.temenosLevel*.92+r*.08;
+        document.documentElement.style.setProperty('--tm-level',window.temenosLevel.toFixed(3));requestAnimationFrame(lv);})();
+      return a;
+    }catch(e){return null;}
+  };
+  if(TEMENOS_MUSIC){addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once);const a=window.temenosMusic(TEMENOS_MUSIC);if(a)a.play().catch(()=>{});});}
+
+  /* The corridors move with the keyboard too. */
+  addEventListener('keydown',e=>{
+    const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+    const k=e.key,fwd=(k==='ArrowDown'||k==='PageDown'||k===' '),bk=(k==='ArrowUp'||k==='PageUp');
+    if(!fwd&&!bk)return;
+    const ev={deltaY:fwd?160:-160,cancelable:false,preventDefault(){}};
+    try{if(typeof vaScreenActive==='function'&&vaScreenActive()&&!vaScrub.arrived){vaOnWheel(ev);e.preventDefault();return;}}catch(x){}
+    try{if(typeof gScreenActive==='function'&&gScreenActive()&&!gScrub.arrived){gOnWheel(ev);e.preventDefault();}}catch(x){}
+  });
+  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const hv=document.getElementById('va-hint-secondary'),hg=document.getElementById('g-hint-text');
+  if(hv)hv.textContent=fine?'scroll or press ↓ to walk closer':'swipe up to walk closer';
+  if(hg)hg.textContent=fine?'Scroll or press ↓ to walk closer':'Swipe up to walk closer';
+
+  /* The living light. How alive each part feels follows the wave. */
+  const cv=document.getElementById('alive');if(!cv)return;const cx=cv.getContext('2d');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W=0,H=0;const dpr=Math.min(2,window.devicePixelRatio||1);
+  function fit(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);}
+  fit();addEventListener('resize',fit);
+  const WAVE={threshold:{dust:.55,glow:.8,pace:.6},foyer:{dust:1,glow:1,pace:.8},venusApproach:{dust:1.1,glow:.7,pace:1.35},ganymedeScreen:{dust:1.1,glow:.7,pace:1.35}};
+  const N=W<700?18:30;const motes=[];
+  for(let i=0;i<N;i++)motes.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.2,vy:.06+Math.random()*.16,ph:Math.random()*6.28,sw:.2+Math.random()*.5});
+  let px=-999,py=-999,lx=-999,ly=-999;
+  if(fine)addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(lx<-900){lx=px;ly=py;}});
+  let mix={dust:.55,glow:.8,pace:.6};
+  function scr(){try{return currentScreen;}catch(e){return'threshold';}}
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(document.hidden)return;
+    const relic=document.getElementById('relic');
+    const w=WAVE[scr()]||{dust:.4,glow:.5,pace:.6};
+    for(const k in mix)mix[k]+=(w[k]-mix[k])*.02;
+    cx.clearRect(0,0,W,H);
+    if(relic&&relic.classList.contains('on'))return;
+    const s=t/1000,lvl=window.temenosLevel||0;
+    // breath: about eight seconds in and out, with a faint candle flicker in the gold
+    const breath=reduce?.5:.5+.5*Math.sin(s*.78);
+    const flick=reduce?1:1+.05*Math.sin(s*7.1)+.03*Math.sin(s*13.3+1.7);
+    const a=(.035+.04*breath)*mix.glow*flick*(1+lvl*1.5);
+    let g=cx.createRadialGradient(W/2,H*.62,0,W/2,H*.62,Math.max(W,H)*.6);
+    g.addColorStop(0,'rgba(255,190,110,'+a.toFixed(3)+')');g.addColorStop(1,'rgba(255,190,110,0)');
+    cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    // light gathers at the flame
+    if(lx>-900){lx+=(px-lx)*.08;ly+=(py-ly)*.08;
+      const la=(.05+.025*breath)*flick;
+      g=cx.createRadialGradient(lx,ly,0,lx,ly,150);g.addColorStop(0,'rgba(255,200,120,'+la.toFixed(3)+')');g.addColorStop(1,'rgba(255,200,120,0)');
+      cx.fillStyle=g;cx.fillRect(lx-150,ly-150,300,300);}
+    // slow gold dust; near the flame it drifts in and brightens
+    for(const m of motes){
+      if(!reduce){m.y-=m.vy*mix.pace;m.x+=Math.sin(s*m.sw+m.ph)*.15;
+        if(lx>-900){const dx=lx-m.x,dy=ly-m.y,d=Math.hypot(dx,dy);if(d<160&&d>1){m.x+=dx/d*.12;m.y+=dy/d*.12;}}
+        if(m.y<-10){m.y=H+10;m.x=Math.random()*W;}}
+      let al=(.25+.35*(.5+.5*Math.sin(s*1.3+m.ph)))*mix.dust;
+      if(lx>-900){const d=Math.hypot(lx-m.x,ly-m.y);if(d<160)al*=1+(160-d)/120;}
+      cx.fillStyle='rgba(255,214,150,'+Math.min(.9,al).toFixed(3)+')';
+      cx.beginPath();cx.arc(m.x,m.y,m.r,0,6.283);cx.fill();
+    }
+  }
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
