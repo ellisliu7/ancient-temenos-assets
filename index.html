@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
-<script>(function(){try{var l=new URLSearchParams(location.search).get('look');if(new URLSearchParams(location.search).get('seam')==='crack')document.documentElement.setAttribute('data-seam','crack');document.documentElement.setAttribute('data-look',/^(gilded|graphite|kintsugi)$/.test(l||'')?l:'kintsugi');}catch(e){}})();</script>
+<script>(function(){try{var l=new URLSearchParams(location.search).get('look');var sm=new URLSearchParams(location.search).get('seam');if(/^(crack|line)$/.test(sm||''))document.documentElement.setAttribute('data-seam',sm);document.documentElement.setAttribute('data-look',/^(gilded|graphite|kintsugi)$/.test(l||'')?l:'kintsugi');}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="google" content="notranslate">
@@ -490,8 +490,9 @@ html[data-look="kintsugi"] #foyer-title h1{font-family:'Cormorant Unicase',serif
 html[data-look="kintsugi"] #foyer-title p{font-family:'Cormorant',serif;font-style:italic;text-transform:none;font-size:clamp(14px,1.3vw,18px);letter-spacing:.08em;color:rgba(232,214,170,0.8);text-shadow:0 1px 12px rgba(0,0,0,0.9);margin-top:.9rem;}
 html[data-look="kintsugi"] #foyer .altar-label .al-name{font-family:'Cormorant Unicase',serif;font-weight:500;text-transform:none;font-size:clamp(24px,2.6vw,40px);letter-spacing:.16em;color:rgba(242,232,210,0.96);text-shadow:0 2px 16px rgba(0,0,0,0.9);position:relative;display:inline-block;}
 html[data-look="kintsugi"] #foyer-title h1::after,
-html[data-look="kintsugi"] #foyer .altar-label:not(.al-veiled) .al-name::after{content:'';position:absolute;left:-6%;right:-6%;top:56%;height:1.5px;background:linear-gradient(90deg,transparent,#c99a3e 15%,#ffe39a 48%,#c99a3e 85%,transparent);box-shadow:0 0 10px rgba(255,200,90,0.75),0 0 22px rgba(255,170,60,0.35);clip-path:polygon(0 0,18% 0,22% 100%,41% 100%,44% 0,63% 0,67% 100%,84% 100%,87% 0,100% 0,100% 100%,0 100%);transform:scaleX(0) rotate(-1.2deg);transform-origin:center;transition:transform 1s cubic-bezier(.6,.1,.2,1) .55s;mix-blend-mode:screen;}
+html[data-look="kintsugi"] #foyer .altar-label:not(.al-veiled) .al-name::after{display:none;content:'';position:absolute;left:-6%;right:-6%;top:56%;height:1.5px;background:linear-gradient(90deg,transparent,#c99a3e 15%,#ffe39a 48%,#c99a3e 85%,transparent);box-shadow:0 0 10px rgba(255,200,90,0.75),0 0 22px rgba(255,170,60,0.35);clip-path:polygon(0 0,18% 0,22% 100%,41% 100%,44% 0,63% 0,67% 100%,84% 100%,87% 0,100% 0,100% 100%,0 100%);transform:scaleX(0) rotate(-1.2deg);transform-origin:center;transition:transform 1s cubic-bezier(.6,.1,.2,1) .55s;mix-blend-mode:screen;}
 html[data-look="kintsugi"] #foyer-title.arrived h1::after,html[data-look="kintsugi"] #foyer .altar-label.arrived:not(.al-veiled) .al-name::after{transform:scaleX(1) rotate(-1.2deg);}
+html[data-look="kintsugi"][data-seam="line"] #foyer-title h1::after,html[data-look="kintsugi"][data-seam="line"] #foyer .altar-label:not(.al-veiled) .al-name::after{display:block;}
 html[data-look="kintsugi"] #foyer .altar-label .al-intent{font-family:'Cormorant',serif;font-style:italic;text-transform:none;font-size:clamp(13px,1.1vw,16px);letter-spacing:.1em;color:rgba(232,214,170,0.82);text-shadow:0 1px 10px rgba(0,0,0,0.9);margin-top:.35rem;}
 html[data-look="kintsugi"] #foyer .altar-poem p{font-size:clamp(15px,1.4vw,20px);color:rgba(242,232,210,0.92);}
 
