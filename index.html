@@ -6575,5 +6575,38 @@ window.lightEmber=function(){
 };
 (function(){const go=()=>window.lightEmber();if(document.body)go();else document.addEventListener('DOMContentLoaded',go);})();
 </script>
+<style id="type-v2">
+/* Venus page typography, second pass (15 Dec), after Igloo, Messenger and the Getty's
+   Mesopotamia: strong scale contrast (a big carved name, small quiet captions),
+   a museum caption in plain sentence case, a hairline between caption and her words,
+   one clear way on, and the name settling into place as it arrives. */
+#relic-name{font-size:clamp(46px,4.8vw,76px) !important;line-height:.95 !important;letter-spacing:.3em !important;
+  transition:letter-spacing 2.8s cubic-bezier(.2,.7,.2,1);}
+#relic.label #relic-name{letter-spacing:.035em !important;}
+#relic-facts{font-family:'Cormorant Garamond',serif !important;text-transform:none !important;font-size:clamp(15px,1.25vw,17px) !important;
+  letter-spacing:.02em !important;line-height:1.5 !important;color:rgba(236,224,198,0.72) !important;margin-top:.9rem !important;max-width:24em;filter:none !important;}
+#relic-label::after{content:'';display:block;width:44px;height:1px;margin:1.4rem auto 0;background:linear-gradient(90deg,rgba(233,198,111,0),rgba(233,198,111,0.75),rgba(233,198,111,0));}
+#relic-words{margin-top:1.3rem !important;}
+#relic-words .rw-tag{font-size:12px !important;letter-spacing:.3em !important;margin-bottom:.9rem !important;}
+#relic-words .rw-line{font-size:clamp(21px,1.95vw,28px) !important;line-height:1.38 !important;margin:0 0 .35rem !important;text-wrap:balance;}
+#relic-closer{margin-top:1.6rem !important;font-size:12px !important;letter-spacing:.26em !important;}
+#relic-paths{margin-top:1.6rem !important;}
+#relic-paths button{font-size:12.5px !important;letter-spacing:.24em !important;}
+#relic-paths .rp-offer{font-family:'Cormorant Unicase',serif !important;font-weight:500;font-size:clamp(18px,1.5vw,21px) !important;letter-spacing:.12em !important;
+  text-transform:none !important;color:rgba(246,220,150,0.98) !important;border-bottom:1px solid rgba(233,198,111,0.5) !important;padding-bottom:.35rem !important;margin-bottom:.4rem;}
+#relic-paths .rp-enquire{font-size:12px !important;letter-spacing:.22em !important;color:rgba(222,188,112,0.7) !important;}
+@media (min-width:900px) and (orientation:landscape){
+  #relic.endmode #relic-label::after{margin-left:0;}
+  #relic.endmode.art.label #relic-side{width:min(34vw,30rem) !important;}
+}
+@media (max-width:640px),(orientation:portrait){
+  #relic-name{font-size:clamp(40px,11vw,56px) !important;}
+  #relic-facts{margin-left:auto;margin-right:auto;}
+  #relic-words .rw-line{font-size:19px !important;}
+  #relic-paths{flex-direction:column !important;align-items:center !important;gap:.1rem !important;}
+  #relic-paths button{padding:.55rem .4rem !important;}
+}
+@media (prefers-reduced-motion:reduce){#relic-name{transition:none;letter-spacing:.035em !important;}}
+</style>
 </body>
 </html>
