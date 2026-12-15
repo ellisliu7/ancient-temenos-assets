@@ -5854,6 +5854,7 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
 <!-- The close look: the drawing at full size, so a visitor can go near enough to see the graphite and the gold. -->
 <div id="loupe" role="dialog" aria-label="A closer look at the drawing" aria-hidden="true">
   <img id="loupe-img" alt="" draggable="false"/>
+  <div id="loupe-tiles" aria-hidden="true"></div>
   <div id="loupe-glow" aria-hidden="true"></div>
   <div id="loupe-vig" aria-hidden="true"></div>
   <p id="loupe-hint"></p>
@@ -5976,6 +5977,7 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       later(()=>{const v=el('relic-film');if(v){try{v.pause();}catch(e){}}},2400);
       // The work stands alone first; then its name, then her words, then the ways on.
       later(()=>root.classList.add('label'),seen(cur.key)?2600:5200);
+      later(()=>{if(window.prepLoupe)prepLoupe(el('relic-img').src);},seen(cur.key)?2600:5200);
       later(()=>root.classList.add('words'),seen(cur.key)?3800:7600);
       later(()=>{if(!cur)return;cur.phase='ready';root.classList.add('ready');},seen(cur.key)?5000:10200);
     };
@@ -6085,6 +6087,11 @@ html[data-look="kintsugi"] #relic-closer{filter:url(#aged-ink-fine);}
 #loupe.open{opacity:1;}
 #loupe-img{position:absolute;left:0;top:0;max-width:none;max-height:none;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
   box-shadow:0 40px 120px rgba(0,0,0,.8);}
+/* The sheet at full resolution, laid over the base in squares that load only
+   where the visitor is looking and only once they are close enough to need them. */
+#loupe-tiles{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;}
+#loupe-tiles img{position:absolute;display:block;max-width:none;opacity:0;transition:opacity .6s ease;user-select:none;-webkit-user-drag:none;}
+#loupe-tiles img.in{opacity:1;}
 /* A candle carried across the paper: the gold answers wherever the visitor looks. */
 #loupe-glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
   background:radial-gradient(circle at var(--lx,50%) var(--ly,42%),rgba(255,214,140,0.55),rgba(255,214,140,0) 34%);}
@@ -6107,8 +6114,35 @@ html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
 (function(){
   const L=document.getElementById('loupe');if(!L)return;
   const img=document.getElementById('loupe-img'),hint=document.getElementById('loupe-hint'),back=document.getElementById('loupe-back');
+  const tl=document.getElementById('loupe-tiles');
   // Where each drawing first draws the eye, as fractions of the sheet.
   const FOCUS={'Venus_Artwork.jpg':[.49,.255],'Ganymede_gold.jpg':[.505,.37]};
+  // Ellis's own scans at full resolution. The base is a 2400px copy of the whole
+  // sheet; over it, 512px squares of the master load where the eye goes, once
+  // the visitor is close enough that the base would start to soften.
+  const DEEP={
+    'Venus_Artwork.jpg':{dir:'deep/venus/',w:4515,h:6614,focus:[.505,.28]}
+  };
+  const T=512;let deep=null,baseK=1,tiles=new Map(),lastTile=0;
+  function clearTiles(){tiles.forEach(t=>t.remove());tiles.clear();}
+  function updateTiles(){
+    if(!deep||!tl)return;
+    tl.style.width=nw+'px';tl.style.height=nh+'px';
+    if(s<baseK*1.05)return; // the base still holds every grain at this distance
+    const x0=Math.max(0,Math.floor((-tx/s)/T)-1),x1=Math.min(Math.ceil(nw/T)-1,Math.floor(((W-tx)/s)/T)+1);
+    const y0=Math.max(0,Math.floor((-ty/s)/T)-1),y1=Math.min(Math.ceil(nh/T)-1,Math.floor(((H-ty)/s)/T)+1);
+    for(let r=y0;r<=y1;r++)for(let c=x0;c<=x1;c++){
+      const k=c+'_'+r;if(tiles.has(k))continue;
+      const t=new Image();t.alt='';t.draggable=false;t.decoding='async';
+      t.style.left=c*T+'px';t.style.top=r*T+'px';
+      t.style.width=Math.min(T,nw-c*T)+'px';t.style.height=Math.min(T,nh-r*T)+'px';
+      t.onload=()=>t.classList.add('in');t.src=deep.dir+'t/'+k+'.jpg';
+      tl.appendChild(t);tiles.set(k,t);
+    }
+    // Let go of squares far from view, so a phone never holds the whole sheet.
+    if(tiles.size>90)tiles.forEach((t,k)=>{const[c,r]=k.split('_').map(Number);
+      if(c<x0-2||c>x1+2||r<y0-2||r>y1+2){t.remove();tiles.delete(k);}});
+  }
   const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
   let nw=1,nh=1,W=1,H=1,sFit=1,sMax=1;
@@ -6129,7 +6163,9 @@ html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
     if(mode==='roam'){ttx=clampX(px*W-px*nw*ts,ts);tty=clampY(py*H-py*nh*ts,ts);}
     if(mode==='rest'){const k=(now-t0)/1000;aim(focus[0]+Math.sin(k*.21)*.012,focus[1]+Math.sin(k*.17)*.01,ts);}
     s+=(ts-s)*ease;tx+=(ttx-tx)*ease;ty+=(tty-ty)*ease;
-    img.style.transform='translate3d('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px,0) scale('+s.toFixed(5)+')';
+    const tf='translate3d('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px,0) scale('+s.toFixed(5)+')';
+    img.style.transform=tf;if(tl)tl.style.transform=tf;
+    if(deep&&now-lastTile>140){lastTile=now;updateTiles();}
   }
   function showHint(){
     hint.textContent=touch?'Drag to wander · pinch to go deeper':'Move to wander · scroll to go deeper';
@@ -6138,13 +6174,16 @@ html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
   function wake(){ // the visitor takes over from the glide
     if(mode==='intro'||mode==='rest'){ease=.07;}
   }
+  window.prepLoupe=function(src){const f=(src||'').split('/').pop().split('?')[0];const d=DEEP[f];if(d&&!d.pre){d.pre=new Image();d.pre.src=d.dir+'base.jpg';}};
   window.openLoupe=function(src,from){
     if(mode!=='closed'||!src)return;
     returnTo=from||null;
     const file=src.split('/').pop().split('?')[0];
-    focus=FOCUS[file]||[.5,.4];
+    deep=DEEP[file]||null;clearTiles();
+    if(deep){src=deep.dir+'base.jpg';focus=deep.focus;}else focus=FOCUS[file]||[.5,.4];
     const start=()=>{
-      nw=img.naturalWidth||1;nh=img.naturalHeight||1;measure();
+      nw=deep?deep.w:(img.naturalWidth||1);nh=deep?deep.h:(img.naturalHeight||1);
+      baseK=deep?(img.naturalWidth||1)/nw:1;measure();
       img.style.width=nw+'px';img.style.height=nh+'px';
       s=ts=sFit;tx=ttx=clampX(0,s);ty=tty=clampY(0,s);
       mode='intro';ease=.08;t0=performance.now();
@@ -6165,7 +6204,7 @@ html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
     if(mode==='closed')return;
     mode='closed';hint.classList.remove('on');
     L.classList.remove('open');L.setAttribute('aria-hidden','true');
-    setTimeout(()=>{if(mode!=='closed')return;L.classList.remove('on');document.body.classList.remove('loupe-open');cancelAnimationFrame(raf);raf=null;pts.clear();pinch=null;},1100);
+    setTimeout(()=>{if(mode!=='closed')return;L.classList.remove('on');document.body.classList.remove('loupe-open');cancelAnimationFrame(raf);raf=null;pts.clear();pinch=null;clearTiles();},1100);
     if(returnTo&&returnTo.focus)try{returnTo.focus({preventScroll:true});}catch(e){}
   }
   back.addEventListener('click',e=>{e.stopPropagation();close();});
