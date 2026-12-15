@@ -5841,6 +5841,7 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       <p id="relic-facts"></p>
     </div>
     <div id="relic-words"></div>
+    <button id="relic-closer" type="button">Look closer</button>
     <button id="relic-go" type="button">Approach</button>
     <div id="relic-paths">
       <button type="button" class="rp-offer" id="relic-offer">Leave an offering</button>
@@ -5850,6 +5851,14 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
   </div>
 </div>
 <div id="offering-veil" aria-hidden="true"></div>
+<!-- The close look: the drawing at full size, so a visitor can go near enough to see the graphite and the gold. -->
+<div id="loupe" role="dialog" aria-label="A closer look at the drawing" aria-hidden="true">
+  <img id="loupe-img" alt="" draggable="false"/>
+  <div id="loupe-glow" aria-hidden="true"></div>
+  <div id="loupe-vig" aria-hidden="true"></div>
+  <p id="loupe-hint"></p>
+  <button id="loupe-back" type="button">Step back</button>
+</div>
 
 <script>
 (function(){
@@ -6006,7 +6015,7 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
   root.addEventListener('click',e=>{e.stopPropagation();advance();});
   el('relic-go').addEventListener('click',e=>{e.stopPropagation();if(cur){if(cur.phase==='film')showArt();else finish(false);}});
   window.addEventListener('keydown',e=>{
-    if(!cur||e.target===el('relic-go')||(e.target.closest&&e.target.closest('#relic-paths')))return;
+    if(!cur||document.body.classList.contains('loupe-open')||e.target===el('relic-go')||e.target===el('relic-closer')||(e.target.closest&&e.target.closest('#relic-paths')))return;
     if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();advance();}
   });
   // A step forward with the wheel or a swipe, once the work has been seen.
@@ -6023,6 +6032,9 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
     if(touchY===null||!cur||cur.phase!=='ready')return;
     if(touchY-e.touches[0].clientY>70){touchY=null;if(!END_MODE)finish(false);}
   },{passive:false});
+  // The close look: from the drawing itself, or from the quiet line beside it.
+  el('relic-img').addEventListener('click',e=>{if(cur&&cur.phase!=='film'&&window.openLoupe){e.stopPropagation();openLoupe(el('relic-img').src,el('relic-closer'));}});
+  el('relic-closer').addEventListener('click',e=>{e.stopPropagation();if(cur&&window.openLoupe)openLoupe(el('relic-img').src,el('relic-closer'));});
   // The two ways on from the work.
   function backToTemple(){
     if(cur)finish(true);
@@ -6055,6 +6067,153 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
   if(rb)rb.addEventListener('click',()=>{if(cur)finish(true);},true);
   if(FLAG==='reset'){try{localStorage.removeItem('at_relic_seen_venus');localStorage.removeItem('at_relic_seen_ganymede');}catch(e){}}
   if(WORKS[FLAG])setTimeout(()=>{relicPrime(FLAG);relicOpen(FLAG,null,true);},800);
+})();
+</script>
+
+<style id="close-look">
+/* The close look. One quiet line beside the work; the drawing itself also opens it. */
+#relic-closer{background:transparent;border:none;cursor:zoom-in;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+  color:rgba(240,206,130,0.92);padding:.9rem 0 .2rem;margin-top:.9rem;opacity:0;pointer-events:none;transition:opacity 1.6s ease,color .4s ease,text-shadow .4s ease;}
+#relic-closer::before{content:'';display:inline-block;width:.62em;height:.62em;border:1px solid currentColor;border-radius:50%;margin-right:.8em;vertical-align:-.02em;box-shadow:0 0 8px rgba(255,200,110,.35);}
+#relic.label #relic-closer{opacity:1;pointer-events:auto;}
+#relic-closer:hover,#relic-closer:focus-visible{color:rgba(255,232,176,1);text-shadow:0 0 14px rgba(255,190,90,0.45);outline:none;}
+#relic.art #relic-hang img{cursor:zoom-in;}
+html[data-look="kintsugi"] #relic-closer{filter:url(#aged-ink-fine);}
+#loupe{position:fixed;inset:0;z-index:101;display:none;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(ellipse 80% 70% at 50% 45%,rgb(16,11,6),rgb(2,1,1));opacity:0;transition:opacity 1.1s ease;cursor:grab;}
+#loupe.on{display:block;}
+#loupe.open{opacity:1;}
+#loupe-img{position:absolute;left:0;top:0;max-width:none;max-height:none;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
+  box-shadow:0 40px 120px rgba(0,0,0,.8);}
+/* A candle carried across the paper: the gold answers wherever the visitor looks. */
+#loupe-glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(circle at var(--lx,50%) var(--ly,42%),rgba(255,214,140,0.55),rgba(255,214,140,0) 34%);}
+#loupe-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 92% 88% at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,0.62) 100%);}
+#loupe-hint{position:absolute;left:50%;bottom:calc(2.4rem + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;pointer-events:none;white-space:nowrap;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(15px,1.3vw,18px);letter-spacing:.06em;color:rgba(242,230,204,0.85);
+  text-shadow:0 1px 14px rgba(0,0,0,1);opacity:0;transition:opacity 1.6s ease;}
+#loupe-hint.on{opacity:1;}
+#loupe-back{position:absolute;top:calc(1.4rem + env(safe-area-inset-top));right:1.6rem;background:rgba(5,3,2,0.35);border:none;cursor:pointer;
+  font-family:'Cinzel',serif;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(240,206,130,0.9);padding:.7rem .9rem;border-radius:2px;
+  transition:color .4s ease,text-shadow .4s ease;}
+#loupe-back:hover,#loupe-back:focus-visible{color:rgba(255,232,176,1);text-shadow:0 0 14px rgba(255,190,90,0.45);outline:none;}
+html[data-look="kintsugi"] #loupe-back{filter:url(#aged-ink-fine);}
+</style>
+<script>
+// == THE CLOSE LOOK ==
+// The drawing at full size. It opens whole, then glides in to where the gold
+// is, and the visitor wanders on: the pointer leads on a computer, a finger on
+// a phone. A warm light follows, so the gold answers wherever they look.
+(function(){
+  const L=document.getElementById('loupe');if(!L)return;
+  const img=document.getElementById('loupe-img'),hint=document.getElementById('loupe-hint'),back=document.getElementById('loupe-back');
+  // Where each drawing first draws the eye, as fractions of the sheet.
+  const FOCUS={'Venus_Artwork.jpg':[.49,.255],'Ganymede_gold.jpg':[.505,.37]};
+  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+  let nw=1,nh=1,W=1,H=1,sFit=1,sMax=1;
+  let s=1,tx=0,ty=0,ts=1,ttx=0,tty=0,ease=.08;
+  let mode='closed',raf=null,t0=0,focus=[.5,.4],returnTo=null,hintT=null;
+  let px=.5,py=.5;
+  const pts=new Map();let pinch=null,lastTap=0;
+
+  function measure(){W=innerWidth;H=innerHeight;sFit=Math.min(W/nw,H/nh)*.9;sMax=Math.max(sFit*2,1.1);}
+  function clampX(x,sc){const w=nw*sc;return w<=W?(W-w)/2:Math.min(0,Math.max(W-w,x));}
+  function clampY(y,sc){const h=nh*sc;return h<=H?(H-h)/2:Math.min(0,Math.max(H-h,y));}
+  function clampS(v){return Math.min(sMax,Math.max(sFit,v));}
+  function aim(fx,fy,sc){ts=clampS(sc);ttx=clampX(W/2-fx*nw*ts,ts);tty=clampY(H/2-fy*nh*ts,ts);}
+  // Zoom about a screen point, keeping the paper under it still.
+  function zoomAt(cx,cy,f){const ns=clampS(ts*f);const ix=(cx-ttx)/ts,iy=(cy-tty)/ts;ts=ns;ttx=clampX(cx-ix*ns,ns);tty=clampY(cy-iy*ns,ns);}
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    if(mode==='roam'){ttx=clampX(px*W-px*nw*ts,ts);tty=clampY(py*H-py*nh*ts,ts);}
+    if(mode==='rest'){const k=(now-t0)/1000;aim(focus[0]+Math.sin(k*.21)*.012,focus[1]+Math.sin(k*.17)*.01,ts);}
+    s+=(ts-s)*ease;tx+=(ttx-tx)*ease;ty+=(tty-ty)*ease;
+    img.style.transform='translate3d('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px,0) scale('+s.toFixed(5)+')';
+  }
+  function showHint(){
+    hint.textContent=touch?'Drag to wander · pinch to go deeper':'Move to wander · scroll to go deeper';
+    hint.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>hint.classList.remove('on'),6500);
+  }
+  function wake(){ // the visitor takes over from the glide
+    if(mode==='intro'||mode==='rest'){ease=.07;}
+  }
+  window.openLoupe=function(src,from){
+    if(mode!=='closed'||!src)return;
+    returnTo=from||null;
+    const file=src.split('/').pop().split('?')[0];
+    focus=FOCUS[file]||[.5,.4];
+    const start=()=>{
+      nw=img.naturalWidth||1;nh=img.naturalHeight||1;measure();
+      img.style.width=nw+'px';img.style.height=nh+'px';
+      s=ts=sFit;tx=ttx=clampX(0,s);ty=tty=clampY(0,s);
+      mode='intro';ease=.08;t0=performance.now();
+      L.classList.add('on');L.setAttribute('aria-hidden','false');document.body.classList.add('loupe-open');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.add('open')));
+      if(!raf)raf=requestAnimationFrame(frame);
+      const deep=Math.min(sMax*.62,sFit*4.6);
+      if(reduced){s=deep;aim(focus[0],focus[1],deep);s=ts;tx=ttx;ty=tty;mode='rest';}
+      else setTimeout(()=>{if(mode!=='intro')return;ease=.018;aim(focus[0],focus[1],deep);
+        setTimeout(()=>{if(mode==='intro'){mode='rest';t0=performance.now();ease=.02;}},5200);},900);
+      setTimeout(showHint,1600);
+      setTimeout(()=>back.focus({preventScroll:true}),400);
+    };
+    if(img.getAttribute('src')!==src)img.src=src;
+    if(img.complete&&img.naturalWidth)start();else{img.onload=()=>{img.onload=null;start();};}
+  };
+  function close(){
+    if(mode==='closed')return;
+    mode='closed';hint.classList.remove('on');
+    L.classList.remove('open');L.setAttribute('aria-hidden','true');
+    setTimeout(()=>{if(mode!=='closed')return;L.classList.remove('on');document.body.classList.remove('loupe-open');cancelAnimationFrame(raf);raf=null;pts.clear();pinch=null;},1100);
+    if(returnTo&&returnTo.focus)try{returnTo.focus({preventScroll:true});}catch(e){}
+  }
+  back.addEventListener('click',e=>{e.stopPropagation();close();});
+  window.addEventListener('keydown',e=>{
+    if(mode==='closed')return;
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    const step=Math.min(W,H)*.12;
+    if(e.key==='+'||e.key==='='){e.preventDefault();mode='free';wake();zoomAt(W/2,H/2,1.3);}
+    else if(e.key==='-'||e.key==='_'){e.preventDefault();mode='free';wake();zoomAt(W/2,H/2,1/1.3);}
+    else if(/^Arrow/.test(e.key)){e.preventDefault();mode='free';wake();
+      if(e.key==='ArrowLeft')ttx=clampX(ttx+step,ts);if(e.key==='ArrowRight')ttx=clampX(ttx-step,ts);
+      if(e.key==='ArrowUp')tty=clampY(tty+step,ts);if(e.key==='ArrowDown')tty=clampY(tty-step,ts);}
+  });
+  L.addEventListener('wheel',e=>{e.preventDefault();if(mode==='closed')return;
+    px=e.clientX/W;py=e.clientY/H;wake();zoomAt(e.clientX,e.clientY,Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0018));
+    if(!touch)mode='roam';},{passive:false});
+  L.addEventListener('pointermove',e=>{
+    if(mode==='closed')return;
+    L.style.setProperty('--lx',e.clientX+'px');L.style.setProperty('--ly',e.clientY+'px');
+    if(e.pointerType==='mouse'){
+      px=e.clientX/W;py=e.clientY/H;
+      if(mode==='rest'||(mode==='intro'&&performance.now()-t0>3200)){wake();mode='roam';}
+      return;
+    }
+    if(!pts.has(e.pointerId))return;
+    const p=pts.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(pts.size>=2&&pinch){
+      const a=[...pts.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      const mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;
+      if(pinch.d>0)zoomAt(mx,my,d/pinch.d);pinch.d=d;
+    }else{ttx=clampX(ttx+dx,ts);tty=clampY(tty+dy,ts);}
+  });
+  L.addEventListener('pointerdown',e=>{
+    if(mode==='closed'||e.target===back||e.pointerType==='mouse')return;
+    mode='free';ease=.32;hint.classList.remove('on');
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){const a=[...pts.values()];pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};}
+    const now=Date.now();
+    if(pts.size===1&&now-lastTap<300){ // a double tap goes in, or steps back out
+      const deep=Math.min(sMax*.62,sFit*4.6);
+      if(ts<(sFit+deep)/2)zoomAt(e.clientX,e.clientY,deep/ts);else aim(.5,.5,sFit);
+      ease=.1;lastTap=0;
+    }else lastTap=now;
+  });
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;};
+  L.addEventListener('pointerup',up);L.addEventListener('pointercancel',up);
+  L.addEventListener('click',e=>e.stopPropagation());
+  window.addEventListener('resize',()=>{if(mode==='closed')return;const ox=(W/2-ttx)/(nw*ts),oy=(H/2-tty)/(nh*ts);measure();aim(ox,oy,ts);});
 })();
 </script>
 
