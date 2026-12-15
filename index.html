@@ -423,10 +423,14 @@ body{font-family:'Cormorant Garamond',serif;-webkit-font-smoothing:antialiased;}
    foyer's words and adds one quiet layer of light or texture.
    ════════════════════════════════════════════════════════════════════════ */
 #foyer-title,#foyer-choose{transition:opacity 1.1s ease,transform .1s linear !important;}
+html[data-look] #foyer-title{white-space:nowrap;}
 .altar-label{transition:opacity 1s ease,transform .1s linear !important;}
 #foyer .altar-poem{transition:opacity 1s ease;}
 #foyer-looklayer{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.6s ease;}
 html[data-look] #foyer-looklayer{opacity:1;}
+#foyer-candle{position:absolute;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:3;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(circle,rgba(255,206,120,0.20) 0%,rgba(255,170,70,0.08) 35%,transparent 70%);mix-blend-mode:screen;will-change:transform;}
+html[data-look] #foyer-candle.lit{opacity:1;}
+html[data-look="graphite"] #foyer-candle{background:radial-gradient(circle,rgba(250,240,220,0.16) 0%,rgba(250,240,220,0.06) 35%,transparent 70%);}
 @keyframes lookRise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
 
 /* — GILDED: gold leaf. Letters that catch light as you look at them. — */
@@ -436,12 +440,12 @@ html[data-look="gilded"] #foyer .altar-label:not(.al-veiled) .al-name{
   background:linear-gradient(100deg,#7d5a22 0%,#c9a24e 18%,#f6e3a8 28%,#fff6d8 32%,#d8b463 40%,#8a6a2e 58%,#e3c374 78%,#9c7633 100%);
   background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent !important;
   -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,0.85));animation:gildSheen 6.5s ease-in-out infinite;}
-html[data-look="gilded"] #foyer-title h1{font-family:'Cinzel',serif;font-weight:400;font-size:clamp(26px,3.6vw,54px);letter-spacing:.3em;}
+html[data-look="gilded"] #foyer-title h1{font-family:'Cinzel',serif;font-weight:400;font-size:clamp(30px,4.6vw,72px);letter-spacing:.12em;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.95)) drop-shadow(0 0 22px rgba(0,0,0,0.7)) !important;}
 html[data-look="gilded"] #foyer-title p{font-family:'Cormorant',serif;font-style:italic;text-transform:none;font-size:clamp(14px,1.3vw,18px);letter-spacing:.08em;color:rgba(242,230,204,0.82);text-shadow:0 1px 12px rgba(0,0,0,0.9);margin-top:.8rem;}
 html[data-look="gilded"] #foyer .altar-label .al-name{font-family:'Cinzel',serif;font-weight:400;font-size:clamp(22px,2.5vw,38px);letter-spacing:.2em;}
 html[data-look="gilded"] #foyer .altar-label .al-intent{font-family:'Cormorant',serif;font-style:italic;text-transform:none;font-size:clamp(13px,1.1vw,16px);letter-spacing:.1em;color:rgba(242,230,204,0.78);text-shadow:0 1px 10px rgba(0,0,0,0.9);margin-top:.35rem;}
 html[data-look="gilded"] #foyer .altar-poem p{font-size:clamp(15px,1.4vw,20px);color:rgba(246,227,168,0.9);}
-html[data-look="gilded"] #foyer .altar-poem.surfaced{opacity:.5;}
+
 html[data-look="gilded"] #foyer .arrived .al-name,html[data-look="gilded"] #foyer-title.arrived h1{animation:gildSheen 6.5s ease-in-out infinite,lookRise 1s ease both;}
 html[data-look="gilded"] #foyer-looklayer{background:radial-gradient(ellipse 46% 38% at 50% 62%,rgba(255,196,96,0.16),transparent 70%);mix-blend-mode:screen;animation:altarGlowBreathe 7s ease-in-out infinite;}
 
@@ -455,9 +459,9 @@ html[data-look="graphite"] #foyer .altar-label .al-name::after{content:'';positi
 html[data-look="graphite"] #foyer .arrived .al-name::after{transform:scaleX(1);}
 html[data-look="graphite"] #foyer .altar-label .al-intent{font-family:'Cormorant SC',serif;text-transform:none;font-size:clamp(12px,1vw,14px);letter-spacing:.32em;color:rgba(232,222,204,0.78);text-shadow:0 1px 10px rgba(0,0,0,0.9);margin-top:.3rem;}
 html[data-look="graphite"] #foyer .altar-poem p{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,1.5vw,21px);color:rgba(244,236,220,0.92);}
-html[data-look="graphite"] #foyer .altar-poem.surfaced{opacity:.45;}
+
 html[data-look="graphite"] #foyer-title h1,html[data-look="graphite"] #foyer .altar-label:not(.al-veiled) .al-name,html[data-look="graphite"] #foyer-choose .fc-council-line{clip-path:inset(0 100% 0 0);transition:clip-path 1.1s cubic-bezier(.55,.1,.25,1);}
-html[data-look="graphite"] #foyer-title.arrived h1,html[data-look="graphite"] #foyer .arrived .al-name,html[data-look="graphite"] #foyer-choose.arrived .fc-council-line{clip-path:inset(0 -5% 0 0);}
+html[data-look="graphite"] #foyer-title.arrived h1,html[data-look="graphite"] #foyer .altar-label.arrived:not(.al-veiled) .al-name,html[data-look="graphite"] #foyer-choose.arrived .fc-council-line{clip-path:inset(-20% -5% -20% 0);}
 
 /* — KINTSUGI: the mended seam. Words surface out of the dark, held together by a line of gold. — */
 html[data-look="kintsugi"] #foyer-hall-canvas{filter:brightness(.74) saturate(.85) !important;}
@@ -466,12 +470,12 @@ html[data-look="kintsugi"] #foyer-title p{font-family:'Cormorant',serif;font-sty
 html[data-look="kintsugi"] #foyer .altar-label .al-name{font-family:'Cormorant Unicase',serif;font-weight:500;text-transform:none;font-size:clamp(24px,2.6vw,40px);letter-spacing:.16em;color:rgba(242,232,210,0.96);text-shadow:0 2px 16px rgba(0,0,0,0.9);position:relative;display:inline-block;}
 html[data-look="kintsugi"] #foyer-title h1::after,
 html[data-look="kintsugi"] #foyer .altar-label:not(.al-veiled) .al-name::after{content:'';position:absolute;left:-6%;right:-6%;top:56%;height:1.5px;background:linear-gradient(90deg,transparent,#c99a3e 15%,#ffe39a 48%,#c99a3e 85%,transparent);box-shadow:0 0 10px rgba(255,200,90,0.75),0 0 22px rgba(255,170,60,0.35);clip-path:polygon(0 0,18% 0,22% 100%,41% 100%,44% 0,63% 0,67% 100%,84% 100%,87% 0,100% 0,100% 100%,0 100%);transform:scaleX(0) rotate(-1.2deg);transform-origin:center;transition:transform 1s cubic-bezier(.6,.1,.2,1) .55s;mix-blend-mode:screen;}
-html[data-look="kintsugi"] #foyer-title.arrived h1::after,html[data-look="kintsugi"] #foyer .arrived .al-name::after{transform:scaleX(1) rotate(-1.2deg);}
+html[data-look="kintsugi"] #foyer-title.arrived h1::after,html[data-look="kintsugi"] #foyer .altar-label.arrived:not(.al-veiled) .al-name::after{transform:scaleX(1) rotate(-1.2deg);}
 html[data-look="kintsugi"] #foyer .altar-label .al-intent{font-family:'Cormorant',serif;font-style:italic;text-transform:none;font-size:clamp(13px,1.1vw,16px);letter-spacing:.1em;color:rgba(232,214,170,0.82);text-shadow:0 1px 10px rgba(0,0,0,0.9);margin-top:.35rem;}
 html[data-look="kintsugi"] #foyer .altar-poem p{font-size:clamp(15px,1.4vw,20px);color:rgba(242,232,210,0.92);}
-html[data-look="kintsugi"] #foyer .altar-poem.surfaced{opacity:.5;}
+
 html[data-look="kintsugi"] #foyer-title h1,html[data-look="kintsugi"] #foyer .altar-label:not(.al-veiled) .al-name{filter:blur(10px);opacity:0;transition:filter 1.1s ease,opacity 1.1s ease;}
-html[data-look="kintsugi"] #foyer-title.arrived h1,html[data-look="kintsugi"] #foyer .arrived:not(.al-veiled) .al-name{filter:none;opacity:1;}
+html[data-look="kintsugi"] #foyer-title.arrived h1,html[data-look="kintsugi"] #foyer .altar-label.arrived:not(.al-veiled) .al-name{filter:none;opacity:1;}
 html[data-look="kintsugi"] #foyer-looklayer{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 55%,rgba(0,0,0,0.55) 100%);}
 html[data-look="kintsugi"] #foyer-looklayer svg{position:absolute;inset:0;width:100%;height:100%;}
 #foyer-looklayer svg{display:none;}
@@ -693,6 +697,7 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
   <div id="foyer-vignette"></div>
   <div id="foyer-arch-glow"></div>
   <canvas id="foyer-particles-canvas"></canvas>
+  <div id="foyer-candle" aria-hidden="true"></div>
   <div id="foyer-looklayer" aria-hidden="true"><svg viewBox="0 0 1000 600" preserveAspectRatio="none"><path pathLength="1" d="M0,540 L120,522 L168,548 L262,516 L330,531 L404,502 L452,514"/><path pathLength="1" d="M1000,560 L902,536 L861,552 L776,520 L712,534 L640,508 L588,519"/></svg></div>
 
   <div class="foyer-altar" id="altar-venus"
@@ -1750,6 +1755,16 @@ function initFoyer(){
   show('persephone-label',1800);
   show('psyche-label',2050);
   show('foyer-choose',2600);
+  /* The held light. Only in the preview looks; it eases toward the hand. */
+  if(document.documentElement.hasAttribute('data-look')){
+    const foyerEl=document.getElementById('foyer'),candle=document.getElementById('foyer-candle');
+    let tx=innerWidth/2,ty=innerHeight*0.62,cx=tx,cy=ty;
+    const aim=(x,y)=>{tx=x;ty=y;candle.classList.add('lit');};
+    foyerEl.addEventListener('pointermove',e=>aim(e.clientX,e.clientY));
+    foyerEl.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)aim(t.clientX,t.clientY);},{passive:true});
+    (function drift(){cx+=(tx-cx)*0.08;cy+=(ty-cy)*0.08;candle.style.transform='translate('+cx+'px,'+cy+'px)';if(document.body.contains(candle))requestAnimationFrame(drift);})();
+    setTimeout(()=>candle.classList.add('lit'),1200);
+  }
 }
 
 let foyerVenusParticles=false,foyerGanyParticles=false,foyerHoverSide=null;
