@@ -393,6 +393,16 @@ body{font-family:'Cormorant Garamond',serif;-webkit-font-smoothing:antialiased;}
 /* council input */
 #foyer-council{position:absolute;top:26%;left:50%;transform:translateX(-50%);z-index:6;width:min(480px,72vw);opacity:0;transition:opacity 2s ease;pointer-events:none;text-align:center;padding:1.8rem 2rem 1.5rem;background:rgba(6,4,2,0.22);backdrop-filter:blur(18px) saturate(.82);-webkit-backdrop-filter:blur(18px) saturate(.82);border-radius:12px;border:.5px solid rgba(196,158,72,0.1);box-shadow:0 0 60px rgba(4,2,1,0.3),inset 0 0 28px rgba(180,120,40,0.07),inset 0 1px 0 rgba(255,210,120,0.08);mask-image:radial-gradient(ellipse 82% 78% at 50% 50%,black 35%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 82% 78% at 50% 50%,black 35%,transparent 100%);}
 #foyer-council.visible{opacity:1;pointer-events:all;}
+/* The foyer no longer asks anything. The council box stays in the page only so
+   older code that touches it keeps working; nobody can see or reach it. */
+#foyer-council{display:none !important;}
+/* Arrival: the hall breathes first, then each altar surfaces in turn. */
+#foyer .altar-poem{opacity:0;}
+#foyer .altar-poem.surfaced{opacity:0.22;}
+/* Persephone and Psyche are veiled, not sealed: the name is there, softened. */
+.al-veiled .al-name{filter:blur(1.6px);opacity:.6;transition:filter 1.6s ease,opacity 1.6s ease;}
+.al-veiled .al-intent{opacity:.7;}
+#altar-persephone:hover .al-veiled .al-name,#altar-psyche:hover .al-veiled .al-name{filter:blur(.7px);opacity:.8;}
 .fc-inp-wrap{position:relative;background:transparent;backdrop-filter:none;border-radius:0;padding:.6rem 0;overflow:visible;border-bottom:.5px solid rgba(196,158,72,0.15);transition:border-color .5s ease;}
 
 .fc-inp-row{display:flex;align-items:center;gap:.6rem;}
@@ -641,24 +651,20 @@ body{font-family:'Cormorant Garamond',serif;-webkit-font-smoothing:antialiased;}
     </div>
   </div>
 
-  <!-- Center altars: Persephone + Psyche (coming soon) -->
+  <!-- Center altars: Persephone + Psyche (veiled) -->
   <div class="foyer-altar" id="altar-persephone"
-    onmouseenter="document.getElementById('ps-soon').style.opacity='0.28'" onmouseleave="document.getElementById('ps-soon').style.opacity='0'"
     onclick="foyerComingSoon('Persephone')">
     <div class="altar-glow-layer" id="persephone-glow-layer"></div>
-    <div class="altar-label" id="persephone-label" style="opacity:0;transition:opacity 1.5s ease;">
-      <div class="altar-soon-label" id="ps-soon">Sealed</div>
+    <div class="altar-label al-veiled" id="persephone-label" style="opacity:0;transition:opacity 2.4s ease;">
       <span class="al-name">Persephone</span>
       <span class="al-intent">Shadow</span>
     </div>
   </div>
 
   <div class="foyer-altar" id="altar-psyche"
-    onmouseenter="document.getElementById('py-soon').style.opacity='0.28'" onmouseleave="document.getElementById('py-soon').style.opacity='0'"
     onclick="foyerComingSoon('Psyche')">
     <div class="altar-glow-layer" id="psyche-glow-layer"></div>
-    <div class="altar-label" id="psyche-label" style="opacity:0;transition:opacity 1.5s ease;">
-      <div class="altar-soon-label" id="py-soon">Sealed</div>
+    <div class="altar-label al-veiled" id="psyche-label" style="opacity:0;transition:opacity 2.4s ease;">
       <span class="al-name">Psyche</span>
       <span class="al-intent">Wonder</span>
     </div>
@@ -670,7 +676,7 @@ body{font-family:'Cormorant Garamond',serif;-webkit-font-smoothing:antialiased;}
   </div>
     <!-- Bottom tagline -->
   <div id="foyer-choose">
-    <span class="fc-council-line">The council will listen and respond.</span>
+    <span class="fc-council-line">Walk to the door that calls you.</span>
   </div>
 
   <!-- Council input — bottom center -->
@@ -1667,15 +1673,17 @@ function initFoyer(){
     foyerRafId=requestAnimationFrame(frame);
   }
 
-  // show UI elements
-  setTimeout(()=>{
-    document.getElementById('foyer-title').style.opacity='1';
-    setTimeout(()=>{
-      document.getElementById('venus-label').style.opacity='1';
-      document.getElementById('gany-label').style.opacity='1';
-    },800);
-    setTimeout(()=>document.getElementById('foyer-choose').style.opacity='1',1600);
-  },1200);
+  /* ARRIVAL. Nothing is asked. The hall is alone for a few breaths, then the
+     name of the place, then each altar surfaces in turn, and last a quiet line
+     that the doors are theirs to choose. Any altar can be entered at any time. */
+  const show=(id,ms)=>setTimeout(()=>{const e=document.getElementById(id);if(e)e.style.opacity='1';},ms);
+  const surface=(id,ms)=>setTimeout(()=>{const e=document.getElementById(id);if(e)e.classList.add('surfaced');},ms);
+  show('foyer-title',3600);
+  show('venus-label',5000);   surface('venus-poem',5000);
+  show('gany-label',6200);    surface('gany-poem',6200);
+  show('persephone-label',7400);
+  show('psyche-label',8400);
+  show('foyer-choose',9800);
 }
 
 let foyerVenusParticles=false,foyerGanyParticles=false,foyerHoverSide=null;
@@ -4358,7 +4366,7 @@ function foyerComingSoon(name){
   const toast=document.createElement('div');
   toast.className='fc-soon-toast';
   toast.style.cssText='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:"Cinzel",serif;font-size:8px;letter-spacing:.4em;color:rgba(196,158,72,0.7);text-transform:uppercase;text-align:center;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .6s ease;z-index:10;';
-  toast.textContent=name+' · Coming Soon';
+  toast.textContent=name+' · not yet unveiled';
   el.appendChild(toast);
   requestAnimationFrame(()=>requestAnimationFrame(()=>toast.style.opacity='1'));
   setTimeout(()=>{toast.style.opacity='0';setTimeout(()=>toast.remove(),700);},2500);
@@ -4368,19 +4376,8 @@ function foyerComingSoon(name){
 function initCouncil(){
   try{
     setTimeout(()=>{
-      const cEl=document.getElementById('foyer-council');
-      if(cEl)cEl.classList.add('visible');
-      const wEl=document.getElementById('foyer-oracle-wheel');
-      if(wEl)wEl.style.opacity='1';
-      // show center labels
-      const pl=document.getElementById('persephone-label');
-      const ql=document.getElementById('psyche-label');
-      if(pl)pl.style.opacity='1';
-      if(ql)ql.style.opacity='1';
-      // auto-focus input once council panel is visible
-      const inp2=document.getElementById('fc-inp');
-      if(inp2)inp2.focus();
-      // EVENT: foyer fully loaded and council revealed
+      // The council no longer appears in the foyer; the arrival in initFoyer
+      // reveals the altars. EVENT: foyer loaded
       if(window.trackTempleEvent) trackTempleEvent('foyer_loaded');
     },2800);
     const inp=document.getElementById('fc-inp');
