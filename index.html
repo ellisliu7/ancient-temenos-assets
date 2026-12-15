@@ -483,7 +483,7 @@ html[data-look="kintsugi"] #foyer .altar-label .al-intent{font-family:'Cormorant
 html[data-look="kintsugi"] #foyer .altar-poem p{font-size:clamp(15px,1.4vw,20px);color:rgba(242,232,210,0.92);}
 
 html[data-look="kintsugi"] #foyer-title h1,html[data-look="kintsugi"] #foyer .altar-label:not(.al-veiled) .al-name{filter:blur(10px);opacity:0;transition:filter 1.1s ease,opacity 1.1s ease;}
-html[data-look="kintsugi"] #foyer-title.arrived h1,html[data-look="kintsugi"] #foyer .altar-label.arrived:not(.al-veiled) .al-name{filter:url(#aged-ink) drop-shadow(0 2px 6px rgba(0,0,0,0.85));opacity:1;}
+html[data-look="kintsugi"] #foyer-title.arrived h1,html[data-look="kintsugi"] #foyer .altar-label.arrived:not(.al-veiled) .al-name{filter:url(#aged-ink) drop-shadow(0 1px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 14px rgba(0,0,0,0.75));opacity:1;}
 html[data-look="kintsugi"] #foyer-title.arrived p,html[data-look="kintsugi"] #foyer .altar-label.arrived .al-intent,html[data-look="kintsugi"] #foyer-choose.arrived .fc-council-line{filter:url(#aged-ink-fine);}
 html[data-look="kintsugi"] #foyer-title h1,html[data-look="kintsugi"] #foyer .altar-label .al-name{color:rgba(236,222,190,0.97) !important;}
 html[data-look="kintsugi"] #foyer-looklayer{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 55%,rgba(0,0,0,0.55) 100%);}
@@ -711,11 +711,11 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <filter id="aged-ink" x="-8%" y="-30%" width="116%" height="160%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="grain"/>
-      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough"/>
       <feTurbulence type="fractalNoise" baseFrequency="0.028 0.07" numOctaves="3" seed="3" result="wear"/>
-      <feColorMatrix in="wear" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.7 0 0 0 1.72" result="fade"/>
-      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="11" result="speck"/>
-      <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -11 0 0 0 7.2" result="pits"/>
+      <feColorMatrix in="wear" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.7" result="fade"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="1" seed="11" result="speck"/>
+      <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -14 0 0 0 10.1" result="pits"/>
       <feComposite in="rough" in2="fade" operator="in" result="worn"/>
       <feComposite in="worn" in2="pits" operator="in"/>
     </filter>
