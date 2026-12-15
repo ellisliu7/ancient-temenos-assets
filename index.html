@@ -5771,6 +5771,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
 #relic.words #relic-words{opacity:1;}
 #relic-words .rw-tag{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,170,120,0.85);margin:0 0 .6rem;}
 #relic-words .rw-line{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;font-size:clamp(17px,1.5vw,21px);line-height:1.6;color:rgba(242,230,204,0.9);margin:0;text-shadow:0 1px 12px rgba(0,0,0,0.9);}
+#relic-words .rw-tag.rw-own{color:rgba(233,198,111,0.85);letter-spacing:.42em;margin-bottom:.8rem;}
 #relic-words.placeholder .rw-line{color:rgba(242,230,204,0.62);border:1px dashed rgba(255,170,120,0.35);padding:.7rem 1rem;}
 #relic-paths{display:none;gap:2.2rem;justify-content:center;margin-top:1.4rem;opacity:0;transition:opacity 1.6s ease;}
 #relic.endmode #relic-paths{display:flex;}
@@ -5862,7 +5863,8 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       name:'Venus',
       facts:'2026 · Original graphite, charcoal & gold on paper',
       alt:'Venus, graphite, charcoal and gold on paper',
-      words:[],   // El's two or three lines for Venus go here, one string per line
+      tag:'Intuition',   // El's words, 15 Dec
+      words:['the divine feminine within us','to trust the ancient wisdom that is within us'],
       screen:'venusApproach'
     },
     ganymede:{
@@ -5871,7 +5873,8 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       name:'Ganymede',
       facts:'2026 · Original graphite, charcoal & gold on paper',
       alt:'Ganymede, graphite, charcoal and gold on paper',
-      words:[],   // El's two or three lines for Ganymede go here, one string per line
+      tag:'structure',   // El's words, 15 Dec
+      words:['the divine masculine within us','to bring to form the intuitive vision into existence'],
       screen:'ganymedeScreen'
     }
   };
@@ -5883,6 +5886,7 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
     const own=Array.isArray(w.words)&&w.words.length>0;
     box.className=own?'':'placeholder';
     if(!own){const t=document.createElement('p');t.className='rw-tag';t.textContent='Placeholder · your words for '+w.name;box.appendChild(t);}
+    else if(w.tag){const t=document.createElement('p');t.className='rw-tag rw-own';t.textContent=w.tag;box.appendChild(t);}
     (own?w.words:[PLACEHOLDER]).forEach(line=>{const p=document.createElement('p');p.className='rw-line';p.textContent=line;box.appendChild(p);});
   }
   const FILM_RATE=1.4;          // a nineteen-second time-lapse, held for about fourteen
