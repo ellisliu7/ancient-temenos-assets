@@ -4374,7 +4374,7 @@ window.addEventListener('load',()=>{
       // Video moves most - deep layer
       vid.style.transform = `scale(${window.__tScale||1.08}) translate(${cX * -18}px, ${cY * -12}px)`;
       const hush = foyer.querySelector('.t-hush');
-      if(hush) hush.style.transform = vid.style.transform;
+      if(hush) hush.style.transform = `scale(${(window.__tScale||1.08)/1.08}) translate(${cX * -18}px, ${cY * -12}px)`;
     }
     if(content){
       // Title moves less - mid layer
