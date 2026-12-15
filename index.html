@@ -695,9 +695,12 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
   <div class="t-video-wrap"><video autoplay muted loop playsinline preload="auto">    <source src="https://cdn.jsdelivr.net/gh/ellisliu7/ancient-temenos-assets@main/Main_Page.mp4" type="video/mp4">
 </video></div>
   <div class="t-vignette"></div>
+  <div class="t-hush" aria-hidden="true"></div>
+  <div id="t-flame" aria-hidden="true"></div>
   <div class="t-content">
     <h1 class="t-main-title">Ancient Temenos</h1>
     <p class="t-main-sub">Drawings by Ellis Liu, in graphite, charcoal and gold</p>
+    <p id="t-sound" hidden>Best with sound. Tap anywhere to begin.</p>
   </div>
   <button class="t-enter-btn" onclick="enterSanctuary()">Enter the Sanctuary</button>
   <div id="scroll-hint" style="position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:.4rem;opacity:0;animation:fadeUp 1.2s ease 0.2s forwards;pointer-events:none;">
@@ -4369,11 +4372,11 @@ window.addEventListener('load',()=>{
 
     if(vid){
       // Video moves most - deep layer
-      vid.style.transform = `scale(1.08) translate(${cX * -18}px, ${cY * -12}px)`;
+      vid.style.transform = `scale(${window.__tScale||1.08}) translate(${cX * -18}px, ${cY * -12}px)`;
     }
     if(content){
       // Title moves less - mid layer
-      content.style.transform = `translate(${cX * 8}px, ${cY * 5}px)`;
+      content.style.transform = `translate(${cX * 8}px, calc(${cY * 5}px + ${window.__tLift||0}vh))`;
     }
     if(btn){
       // Button moves slightly - foreground layer
@@ -4392,95 +4395,86 @@ window.addEventListener('load',()=>{
 })();
 
 
-// == SCROLL TO ENTER ==
+// == THE ASCENT ==
+// Scrolling, swiping, the arrow keys or the button all carry the visitor up the
+// stairs between the two faces and into the flame, and through it into the foyer.
 (function(){
-  const threshold = document.getElementById('threshold');
-  if(!threshold) return;
-
-  let scrollY = 0;
-  let entering = false;
-
-  // Intercept wheel events on the threshold screen
-  threshold.addEventListener('wheel', e => {
-    if(entering) return;
-    if(!threshold.classList.contains('active')) return;
-
-    e.preventDefault();
-    scrollY += Math.abs(e.deltaY) * 0.4;
-    scrollY = Math.max(0, Math.min(scrollY, 100));
-
-    applyScrollZoom(scrollY);
-
-    if(scrollY >= 100){
-      entering = true;
-      enterFromScroll();
-    }
-  }, { passive: false });
-
-  // Touch support
-  let touchStartY = 0;
-  threshold.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
-  threshold.addEventListener('touchmove', e => {
-    if(entering) return;
-    if(!threshold.classList.contains('active')) return;
-    const dy = touchStartY - e.touches[0].clientY;
-    scrollY += dy * 0.6;
-    scrollY = Math.max(0, Math.min(scrollY, 100));
-    touchStartY = e.touches[0].clientY;
-    applyScrollZoom(scrollY);
-    if(scrollY >= 100){ entering = true; enterFromScroll(); }
-  }, { passive: true });
-
-  function applyScrollZoom(progress){
-    const p = progress / 100; // 0 to 1
-    const vid = threshold.querySelector('.t-video-wrap video');
-    const title = threshold.querySelector('.t-main-title');
-    const sub = threshold.querySelector('.t-main-sub');
-    const btn = threshold.querySelector('.t-enter-btn');
-
-    // Video zooms in toward the light
-    const scale = 1.08 + p * 0.35;
-    const brightness = 0.62 + p * 0.45;
-    if(vid){
-      vid.style.transform = `scale(${scale})`;
-      vid.style.filter = `brightness(${brightness}) saturate(${0.88 + p * 0.3})`;
-    }
-
-    // Title and subtitle fade out as we zoom in
-    const textOpacity = Math.max(0, 1 - p * 2.5);
-    if(title) title.style.opacity = textOpacity;
-    if(sub) sub.style.opacity = textOpacity;
-    if(btn) btn.style.opacity = textOpacity;
+  const th=document.getElementById('threshold');if(!th)return;
+  const vid=th.querySelector('.t-video-wrap video');
+  const flame=document.getElementById('t-flame');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let target=0,shown=0,entering=false,auto=false,raf=0;
+  window.__temenosAscent=0;
+  const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  function live(){return th.classList.contains('active')&&!entering;}
+  function push(n){if(!live()||reduce)return;target=Math.max(0,Math.min(100,target+n));kick();}
+  function kick(){if(!raf)raf=requestAnimationFrame(step);}
+  function step(){
+    raf=0;
+    if(auto)target=Math.min(100,target+.6);
+    shown+=(target-shown)*(auto?.1:.075);
+    if(Math.abs(target-shown)<.04)shown=target;
+    paint(shown/100);
+    if(shown>=99.2){enter();return;}
+    if(shown!==target||auto)kick();
   }
-
-  function enterFromScroll(){
-    // Flash white/gold then transition to foyer
-    const vid = threshold.querySelector('.t-video-wrap video');
-    if(vid){
-      vid.style.transition = 'transform 0.8s ease-in, filter 0.8s ease-in';
-      vid.style.transform = 'scale(1.6)';
-      vid.style.filter = 'brightness(2.5) saturate(0.5)';
-    }
+  function paint(p){
+    const e=ease(p);
+    window.__temenosAscent=p;
+    window.__tScale=1.08+e*1.6;
+    window.__tLift=-e*7;
+    if(vid)vid.style.filter='brightness('+(.62+e*.55).toFixed(3)+') saturate('+(.88+e*.22).toFixed(3)+')';
+    th.style.setProperty('--t-fade',Math.max(0,1-p*2.6).toFixed(3));
+    if(flame){flame.style.opacity=Math.min(1,Math.pow(p,1.5)*1.1).toFixed(3);flame.style.transform='translate(-50%,-50%) scale('+(.5+e*4.5).toFixed(3)+')';}
+    const au=window.temenosAudio;if(au&&!au.paused)au.volume=Math.max(au.volume,Math.min(.8,.3+.5*p));
+  }
+  function enter(){
+    entering=true;auto=false;
+    if(flame){flame.style.transition='transform 1.1s cubic-bezier(.5,0,.2,1),opacity .6s ease';flame.style.opacity='1';flame.style.transform='translate(-50%,-50%) scale(14)';}
     setTimeout(()=>{
-      flashTo(()=>{
+      const f=document.getElementById('flash');
+      f.style.transition='background .9s ease';f.style.background='rgba(255,236,200,1)';
+      setTimeout(()=>{
         showScreen('foyer');
-        // Reset for next time
-        scrollY = 0;
-        entering = false;
-        if(vid){
-          vid.style.transition = '';
-          vid.style.transform = 'scale(1.08)';
-          vid.style.filter = 'brightness(.62) saturate(.88)';
-        }
-        const title = threshold.querySelector('.t-main-title');
-        const sub = threshold.querySelector('.t-main-sub');
-        const btn = threshold.querySelector('.t-enter-btn');
-        if(title) title.style.opacity = 1;
-        if(sub) sub.style.opacity = 1;
-        if(btn) btn.style.opacity = 1;
-      });
-    }, 600);
+        setTimeout(()=>{f.style.transition='background 2.2s ease';f.style.background='rgba(4,3,2,0)';reset();},500);
+      },900);
+    },650);
   }
+  function reset(){
+    target=shown=0;entering=false;auto=false;
+    window.__temenosAscent=0;window.__tScale=1.08;window.__tLift=0;
+    if(vid)vid.style.filter='';
+    th.style.setProperty('--t-fade','1');
+    if(flame){flame.style.transition='';flame.style.opacity='0';flame.style.transform='translate(-50%,-50%) scale(.5)';}
+  }
+  window.enterSanctuary=function(){
+    if(!live())return;
+    if(reduce){flashTo(()=>showScreen('foyer'));return;}
+    auto=true;kick();
+  };
+  th.addEventListener('wheel',e=>{
+    if(!th.classList.contains('active'))return;
+    e.preventDefault();
+    const d=Math.max(-120,Math.min(120,e.deltaY));
+    push(d*.085);
+  },{passive:false});
+  let ty=0;
+  th.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
+  th.addEventListener('touchmove',e=>{const y=e.touches[0].clientY;push((ty-y)*.2);ty=y;},{passive:true});
+  addEventListener('keydown',e=>{
+    if(!th.classList.contains('active'))return;
+    const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+    const k=e.key;
+    if(k==='ArrowDown'||k==='PageDown'||k===' '){e.preventDefault();push(11);}
+    else if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();push(-11);}
+  });
+  // Coming back to the threshold always starts at the foot of the stairs.
+  new MutationObserver(()=>{if(th.classList.contains('active')&&!entering&&shown===0)reset();}).observe(th,{attributes:true,attributeFilter:['class']});
+  // The title surfaces like worn gold once the veil lifts.
+  addEventListener('load',()=>setTimeout(()=>th.classList.add('t-arrived'),1300));
+  // Words for the hint that match how the visitor moves.
+  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const hp=document.querySelector('#scroll-hint p');if(hp)hp.textContent=fine?'or scroll to climb':'or swipe up to climb';
 })();
 
 
@@ -6256,6 +6250,21 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
 #alive{position:fixed;inset:0;width:100%;height:100%;z-index:89;pointer-events:none;mix-blend-mode:screen;}
 @media (prefers-reduced-motion:reduce){#altar-venus .altar-label.arrived::before,#altar-ganymede .altar-label.arrived::before,#relic.ready #relic-stage::before{animation:none;}}
 </style>
+<style id="threshold-ascent">
+/* The opening: worn-gold title like the foyer, the floor star hushed, and a flame that opens as the visitor climbs. */
+#threshold .t-main-title{font-family:'Cormorant Unicase',serif;font-weight:500;text-transform:none;font-size:clamp(28px,5.4vw,80px);letter-spacing:.2em;color:rgba(242,232,210,0.97);filter:blur(10px);opacity:0;transition:filter 1.8s ease,opacity 1.8s ease;}
+#threshold.t-arrived .t-main-title{filter:url(#aged-ink) drop-shadow(0 2px 3px rgba(0,0,0,0.9)) drop-shadow(0 0 24px rgba(0,0,0,0.75));opacity:1;}
+#threshold .t-main-sub{opacity:0;transition:opacity 1.6s ease .9s;}
+#threshold.t-arrived .t-main-sub{opacity:1;filter:url(#aged-ink-fine);}
+#threshold .t-content{opacity:var(--t-fade,1);}
+#threshold .t-enter-btn,#scroll-hint{filter:opacity(var(--t-fade,1));}
+.t-video-wrap video{transform-origin:50% 31%;}
+.t-hush{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 26% 15% at 50% 91%,rgba(4,3,2,0.94) 0%,rgba(4,3,2,0.72) 48%,rgba(4,3,2,0) 100%);}
+#t-flame{position:absolute;left:50%;top:31%;width:34vmin;height:34vmin;z-index:2;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.5);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,248,230,1) 0%,rgba(255,214,140,.85) 18%,rgba(232,160,70,.45) 42%,rgba(200,120,40,0) 70%);}
+#t-sound{font-family:'Cormorant',serif;font-style:italic;font-size:clamp(12px,1.1vw,15px);letter-spacing:.1em;color:rgba(232,214,170,0.7);margin-top:1.6rem;text-shadow:0 1px 12px rgba(0,0,0,.9);transition:opacity 1.4s ease;animation:pulse 4s ease-in-out infinite;}
+#t-sound.gone{opacity:0;animation:none;}
+@media (prefers-reduced-motion:reduce){#threshold .t-main-title,#threshold .t-main-sub{transition:none;}}
+</style>
 <canvas id="alive" aria-hidden="true"></canvas>
 <script>
 (function(){
@@ -6275,7 +6284,11 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       return a;
     }catch(e){return null;}
   };
-  if(TEMENOS_MUSIC){addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once);const a=window.temenosMusic(TEMENOS_MUSIC);if(a)a.play().catch(()=>{});});}
+  if(TEMENOS_MUSIC){
+    const inv=document.getElementById('t-sound');if(inv)inv.hidden=false;
+    addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once);const a=window.temenosMusic(TEMENOS_MUSIC);
+      if(a){a.volume=.3;window.temenosAudio=a;a.play().catch(()=>{});}if(inv)inv.classList.add('gone');});
+  }
 
   /* The corridors move with the keyboard too. */
   addEventListener('keydown',e=>{
@@ -6326,11 +6339,14 @@ html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths 
       g=cx.createRadialGradient(lx,ly,0,lx,ly,150);g.addColorStop(0,'rgba(255,200,120,'+la.toFixed(3)+')');g.addColorStop(1,'rgba(255,200,120,0)');
       cx.fillStyle=g;cx.fillRect(lx-150,ly-150,300,300);}
     // slow gold dust; near the flame it drifts in and brightens
+    const asc=scr()==='threshold'?(window.__temenosAscent||0):0,fx=W/2,fy=H*.31;
     for(const m of motes){
+      if(asc>.01&&!reduce){const dx=m.x-fx,dy=m.y-fy,d=Math.hypot(dx,dy)||1,v=asc*asc*(1.5+d*.03);m.x+=dx/d*v;m.y+=dy/d*v;
+        if(m.x<-20||m.x>W+20||m.y<-20||m.y>H+20){const an=Math.random()*6.283,rr=10+Math.random()*60;m.x=fx+Math.cos(an)*rr;m.y=fy+Math.sin(an)*rr;}}
       if(!reduce){m.y-=m.vy*mix.pace;m.x+=Math.sin(s*m.sw+m.ph)*.15;
         if(lx>-900){const dx=lx-m.x,dy=ly-m.y,d=Math.hypot(dx,dy);if(d<160&&d>1){m.x+=dx/d*.12;m.y+=dy/d*.12;}}
         if(m.y<-10){m.y=H+10;m.x=Math.random()*W;}}
-      let al=(.25+.35*(.5+.5*Math.sin(s*1.3+m.ph)))*mix.dust;
+      let al=(.25+.35*(.5+.5*Math.sin(s*1.3+m.ph)))*mix.dust*(1+asc*2.2);
       if(lx>-900){const d=Math.hypot(lx-m.x,ly-m.y);if(d<160)al*=1+(160-d)/120;}
       cx.fillStyle='rgba(255,214,150,'+Math.min(.9,al).toFixed(3)+')';
       cx.beginPath();cx.arc(m.x,m.y,m.r,0,6.283);cx.fill();
