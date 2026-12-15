@@ -65,7 +65,6 @@ body.answering::before{opacity:0;}
    a large carved title, a hairline, then the ask as one calm sentence; each arrives in turn.
    Ellis's answer lands word by word. */
 .stage{gap:1.9rem;}
-h1::after{content:'';display:block;width:48px;height:1px;margin:1.5rem auto 0;background:linear-gradient(90deg,rgba(233,198,111,0),rgba(233,198,111,0.8),rgba(233,198,111,0));}
 #altar>*{opacity:0;transform:translateY(10px);animation:enter 1.6s cubic-bezier(.2,.7,.2,1) forwards;}
 #altar>h1{animation-name:carve;animation-duration:2.6s;}
 #altar>.ask{animation-delay:.9s;}#altar>form{animation-delay:1.6s;}#altar>.kept{animation-delay:2.2s;}
@@ -74,6 +73,17 @@ h1::after{content:'';display:block;width:48px;height:1px;margin:1.5rem auto 0;ba
 #answers .al .w{display:inline-block;opacity:0;filter:blur(4px);transform:translateY(6px);transition:opacity 1s ease,filter 1s ease,transform 1s ease;}
 #answers.on .al .w{opacity:1;filter:none;transform:none;}
 @media (prefers-reduced-motion:reduce){#altar>*{animation:none;opacity:1;transform:none;}#answers .al .w{transition:opacity .6s ease;filter:none;transform:none;}}
+/* No lines (El, 15 Dec): the words are written into a pool of candlelight, and Offer is a
+   votive, a small flame beside carved letters, as on the Venus page. */
+input{border-bottom:none !important;padding:1.1rem 1rem !important;caret-color:rgba(255,214,140,0.95);
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,190,100,0.10),rgba(255,170,80,0.04) 55%,transparent 75%) !important;transition:background .9s ease;}
+input:focus{background:radial-gradient(ellipse 52% 55% at 50% 50%,rgba(255,196,110,0.18),rgba(255,170,80,0.06) 55%,transparent 78%) !important;}
+form button[type=submit]{border:none !important;box-shadow:none !important;position:relative;padding:.6rem .4rem .6rem 1.7em !important;
+  font-size:19px !important;letter-spacing:.14em !important;color:rgba(246,224,164,0.98) !important;filter:url(#aged-ink) drop-shadow(0 0 10px rgba(255,180,80,0.2));}
+form button[type=submit]::before{content:'';position:absolute;left:.2em;top:50%;width:.66em;height:1em;margin-top:-.62em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Cdefs%3E%3CradialGradient id='f' cx='.5' cy='.72' r='.6'%3E%3Cstop offset='0' stop-color='%23fffbe8'/%3E%3Cstop offset='.35' stop-color='%23ffd987'/%3E%3Cstop offset='.75' stop-color='%23f09a3e' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%23c2551c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 .5 C10.5 6 14 9.5 14 15 A6 6 0 0 1 2 15 C2 9.5 5.5 6 8 .5 Z' fill='url(%23f)'/%3E%3Cellipse cx='8' cy='16.5' rx='2' ry='3.4' fill='%23fffdf2' opacity='.9'/%3E%3C/svg%3E") no-repeat center/contain;
+  filter:drop-shadow(0 0 6px rgba(255,170,70,0.75)) drop-shadow(0 0 16px rgba(255,140,40,0.35));transform-origin:50% 90%;animation:headFlicker 2.6s ease-in-out infinite;}
+form button[type=submit]:hover::before,form button[type=submit]:focus-visible::before{filter:drop-shadow(0 0 9px rgba(255,190,90,0.95)) drop-shadow(0 0 26px rgba(255,150,50,0.55));}
+@media (prefers-reduced-motion:reduce){form button[type=submit]::before{animation:none;}}
 @media (prefers-reduced-motion:reduce){#rising.lift{animation-duration:1.2s}}
 </style>
 </head>
@@ -95,7 +105,7 @@ h1::after{content:'';display:block;width:48px;height:1px;margin:1.5rem auto 0;ba
   <p class="ask">Write a few words: a wish, a thank you, or something to let go of.</p>
   <form id="form" autocomplete="off">
     <input id="line" maxlength="160" placeholder="your words" aria-label="Your words">
-    <button type="submit">OFFER</button>
+    <button type="submit">Offer</button>
   </form>
   <p class="kept">Nothing you write is saved or sent.</p>
 </div>
