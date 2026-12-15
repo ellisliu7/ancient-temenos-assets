@@ -239,17 +239,21 @@ html[data-title] form button[type=submit]{font-size:17px !important;}
 <style id="type-v3">
 /* Inscription, chosen by El (15 Dec): smaller, upright, two voices only (Cinzel capitals and
    upright Cormorant), no italics. */
-html[data-title="inscription"] .stage{gap:1.7rem;}
-html[data-title="inscription"] .ask{font-style:normal;font-size:clamp(16px,1.35vw,18.5px);line-height:1.55;letter-spacing:.015em;color:rgba(238,226,200,0.78);max-width:40ch;}
-html[data-title="inscription"] input{font-style:normal;font-size:clamp(18px,1.6vw,21px);}
-html[data-title="inscription"] input::placeholder{font-style:normal;color:rgba(232,214,170,0.45);}
-html[data-title="inscription"] form button[type=submit]{font-family:'Cinzel',serif;text-transform:uppercase;font-size:11px !important;letter-spacing:.34em !important;padding-left:2em !important;filter:url(#aged-ink-fine) drop-shadow(0 0 8px rgba(255,180,80,0.16));}
-html[data-title="inscription"] form button[type=submit]::before{width:9px;height:14px;margin-top:-8px;left:.2em;}
-html[data-title="inscription"] .kept{font-style:normal;font-size:13px;color:rgba(232,214,170,0.5);}
-html[data-title="inscription"] #answers .al{font-style:normal;font-size:clamp(20px,2.1vw,27px);line-height:1.45;}
-html[data-title="inscription"] .carry,html[data-title="inscription"] #gone-line{font-style:normal;font-size:clamp(16px,1.4vw,19px);}
-html[data-title="inscription"] #rising{font-style:normal;font-size:clamp(16px,1.5vw,20px);}
-html[data-title="inscription"] .back{font-family:'Cinzel',serif;font-size:10.5px;letter-spacing:.32em;}
+html[data-title="inscription"] .stage,html[data-title="manuscript"] .stage{gap:1.7rem;}
+html[data-title="inscription"] .ask,html[data-title="manuscript"] .ask{font-style:normal;font-size:clamp(16px,1.35vw,18.5px);line-height:1.55;letter-spacing:.015em;color:rgba(238,226,200,0.78);max-width:40ch;}
+html[data-title="inscription"] input,html[data-title="manuscript"] input{font-style:normal;font-size:clamp(18px,1.6vw,21px);}
+html[data-title="inscription"] input::placeholder,html[data-title="manuscript"] input::placeholder{font-style:normal;color:rgba(232,214,170,0.45);}
+html[data-title="inscription"] form button[type=submit],html[data-title="manuscript"] form button[type=submit]{font-family:'Cinzel',serif;text-transform:uppercase;font-size:11px !important;letter-spacing:.34em !important;padding-left:2em !important;filter:url(#aged-ink-fine) drop-shadow(0 0 8px rgba(255,180,80,0.16));}
+html[data-title="inscription"] form button[type=submit]::before,html[data-title="manuscript"] form button[type=submit]::before{width:9px;height:14px;margin-top:-8px;left:.2em;}
+html[data-title="inscription"] .kept,html[data-title="manuscript"] .kept{font-style:normal;font-size:13px;color:rgba(232,214,170,0.5);}
+html[data-title="inscription"] #answers .al,html[data-title="manuscript"] #answers .al{font-style:normal;font-size:clamp(20px,2.1vw,27px);line-height:1.45;}
+html[data-title="inscription"] .carry,html[data-title="manuscript"] .carry,html[data-title="inscription"] #gone-line,html[data-title="manuscript"] #gone-line{font-style:normal;font-size:clamp(16px,1.4vw,19px);}
+html[data-title="inscription"] #rising,html[data-title="manuscript"] #rising{font-style:normal;font-size:clamp(16px,1.5vw,20px);}
+html[data-title="inscription"] .back,html[data-title="manuscript"] .back{font-family:'Cinzel',serif;font-size:10.5px;letter-spacing:.32em;}
+</style>
+<style id="manuscript-weathered">
+html[data-title="manuscript"] h1{font-size:clamp(26px,2.6vw,38px);color:rgba(222,206,172,0.88);filter:url(#aged-ink) drop-shadow(0 1px 2px rgba(0,0,0,.9));}
+html[data-title="manuscript"] h1::first-letter{color:rgba(206,160,74,0.95);text-shadow:0 0 8px rgba(190,130,50,.22);font-size:2.1em;}
 </style>
 </body>
 </html>
