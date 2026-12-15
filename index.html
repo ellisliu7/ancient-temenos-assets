@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
-<script>(function(){try{var l=new URLSearchParams(location.search).get('look');if(/^(gilded|graphite|kintsugi)$/.test(l||''))document.documentElement.setAttribute('data-look',l);}catch(e){}})();</script>
+<script>(function(){try{var l=new URLSearchParams(location.search).get('look');document.documentElement.setAttribute('data-look',/^(gilded|graphite|kintsugi)$/.test(l||'')?l:'kintsugi');}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="google" content="notranslate">
@@ -432,7 +432,7 @@ html[data-look] #foyer-looklayer{opacity:1;}
 html[data-look] #foyer-candle.lit{opacity:1;}
 html[data-look="graphite"] #foyer-candle{background:radial-gradient(circle,rgba(250,240,220,0.16) 0%,rgba(250,240,220,0.06) 35%,transparent 70%);}
 @media (hover:hover) and (pointer:fine){
-  html[data-look] #foyer,html[data-look] #foyer *{cursor:none !important;}
+  html[data-look] body,html[data-look] body *{cursor:none !important;}
 }
 #foyer-ember,#foyer-trail{position:fixed;pointer-events:none;z-index:9999;display:none;}
 #foyer-trail{left:0;top:0;width:100vw;height:100vh;}
@@ -1807,15 +1807,14 @@ function initFoyer(){
       document.body.appendChild(trail);document.body.appendChild(ember);
       const tc=trail.getContext('2d');let dust=[],mx=-99,my=-99,lx=-99,ly=-99;
       const fit=()=>{trail.width=innerWidth;trail.height=innerHeight;};fit();addEventListener('resize',fit);
-      const onFoyer=()=>getComputedStyle(foyerEl).display!=='none'&&foyerEl.offsetParent!==null;
-      foyerEl.addEventListener('pointermove',e=>{
+      const onFoyer=()=>!document.body.classList.contains('offering-open');
+      document.addEventListener('pointermove',e=>{
         mx=e.clientX;my=e.clientY;ember.style.transform='translate('+mx+'px,'+my+'px)';
-        ember.classList.toggle('near',!!(e.target.closest&&e.target.closest('.altar-label,[id^="altar-"],button,a')));
+        ember.classList.toggle('near',!!(e.target.closest&&e.target.closest('.altar-label,[id^="altar-"],button,a,input,textarea')));
         const d=Math.hypot(mx-lx,my-ly);
         if(d>3){for(let i=0;i<Math.min(3,d/6);i++)dust.push({x:mx+(Math.random()-.5)*4,y:my+(Math.random()-.5)*4,vy:-0.15-Math.random()*0.25,vx:(Math.random()-.5)*0.2,a:0.55,r:0.6+Math.random()*1.1});lx=mx;ly=my;}
       });
-      foyerEl.addEventListener('pointerleave',()=>{ember.style.display='none';});
-      foyerEl.addEventListener('pointerenter',()=>{ember.style.display='block';});
+      document.documentElement.addEventListener('pointerleave',()=>{mx=-99;});
       (function burn(){
         const on=onFoyer();ember.style.display=on&&mx>-50?'block':'none';trail.style.display=on?'block':'none';
         tc.clearRect(0,0,trail.width,trail.height);
@@ -2226,9 +2225,9 @@ function vaArrive(){
     // Venus speaks first after glass settles
     setTimeout(vaOpenConversation,1400);
   },900);
-  // The relic at the heart: her hand, then the work, before Venus speaks
-  if(window.relicOpen&&relicOpen('venus',vaRise))return;
-  vaRise();
+  // The chamber ends on the work: her hand, then the drawing, her words, and the offering.
+  // The oracle is retired; vaRise stays only for the dormant conversation.
+  if(window.relicOpen)relicOpen('venus',null);
 }
 
 window.addEventListener('wheel',vaOnWheel,{passive:false});
@@ -3554,9 +3553,9 @@ function gArrive(){
     const inp=document.getElementById('g-input-wrap');if(inp)inp.classList.add('show');
     const gi=document.getElementById('gi');if(gi){gi.focus();gi.onkeydown=e=>{if(e.key==='Enter')sendGany();};}
   },1400);
-  // The relic at the heart, once per visit to the chamber: her hand gilding, then the work
-  if(!gScrub.relicDone){gScrub.relicDone=true;if(window.relicOpen&&relicOpen('ganymede',gRise))return;}
-  gRise();
+  // The chamber ends on the work: her hand gilding, then the work, her words, and the offering.
+  // The oracle is retired; gRise stays only for the dormant conversation.
+  if(window.relicOpen)relicOpen('ganymede',null);
 }
 window.addEventListener('wheel',gOnWheel,{passive:false});
 window.addEventListener('touchstart',gOnTouchStart,{passive:true});
@@ -5715,7 +5714,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
 #relic.open{opacity:1;}
 #relic.leaving{opacity:0;transition:opacity 1.4s ease;}
 #relic-wall{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 38% 46% at 50% 30%,rgba(238,220,168,0.09),transparent 72%);
+  background:radial-gradient(ellipse 70% 80% at 8% 0%,rgba(238,220,168,0.10),transparent 70%);
   opacity:0;transition:opacity 3s ease;}
 #relic.art #relic-wall{opacity:1;}
 #relic-stage{position:relative;display:flex;align-items:center;justify-content:center;
@@ -5749,7 +5748,47 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
   letter-spacing:.38em;text-transform:uppercase;color:rgba(222,188,112,0.88);padding:.8rem 1.4rem;opacity:0;transition:opacity 1.6s ease,color .4s ease;}
 #relic.ready #relic-go{opacity:1;}
 #relic-go:hover,#relic-go:focus-visible{color:rgba(238,220,168,0.9);outline:none;}
+/* Her words beside the work, and the two ways on. */
+#relic-side{display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;}
+#relic.endmode #relic-side{transition:width 2.2s cubic-bezier(.45,.05,.2,1);}
+#relic-words{max-width:min(30rem,86vw);margin:1.3rem auto 0;text-align:center;opacity:0;transition:opacity 2.2s ease;pointer-events:none;}
+#relic.words #relic-words{opacity:1;}
+#relic-words .rw-tag{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,170,120,0.85);margin:0 0 .6rem;}
+#relic-words .rw-line{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:400;font-size:clamp(17px,1.5vw,21px);line-height:1.6;color:rgba(242,230,204,0.9);margin:0;text-shadow:0 1px 12px rgba(0,0,0,0.9);}
+#relic-words.placeholder .rw-line{color:rgba(242,230,204,0.62);border:1px dashed rgba(255,170,120,0.35);padding:.7rem 1rem;}
+#relic-paths{display:none;gap:2.2rem;justify-content:center;margin-top:1.4rem;opacity:0;transition:opacity 1.6s ease;}
+#relic.endmode #relic-paths{display:flex;}
+#relic.endmode #relic-go{display:none;}
+#relic.ready #relic-paths{opacity:1;}
+#relic-paths button{background:transparent;border:none;cursor:pointer;font-family:'Cinzel',serif;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:rgba(222,188,112,0.88);padding:.8rem .4rem;transition:color .4s ease,text-shadow .4s ease;}
+#relic-paths button:hover,#relic-paths button:focus-visible{color:rgba(255,230,170,0.98);text-shadow:0 0 14px rgba(255,190,90,0.4);outline:none;}
+#relic-paths .rp-offer{color:rgba(240,206,130,0.95);}
+html[data-look="kintsugi"] #relic-name{filter:url(#aged-ink);}
+html[data-look="kintsugi"] #relic-facts,html[data-look="kintsugi"] #relic-paths button{filter:url(#aged-ink-fine);}
+/* On a wide screen the work hangs left and her words sit beside it, like a wall text. */
+@media (min-width:900px) and (orientation:landscape){
+  #relic.endmode{flex-direction:row;gap:3.5vw;padding:0 5vw;}
+  #relic.endmode #relic-stage{width:auto;flex:0 0 auto;height:min(78vh,78svh);aspect-ratio:var(--relic-ar,0.68);}
+  #relic.endmode #relic-hang img{max-width:52vw;}
+  #relic.endmode #relic-side{align-items:flex-start;width:0;overflow:hidden;}
+  #relic.endmode.art #relic-side{width:min(30vw,26rem);overflow:visible;}
+  #relic.endmode:not(.art){gap:0;}
+  #relic.endmode #relic-label,#relic.endmode #relic-words{text-align:left;margin-left:0;}
+  #relic.endmode #relic-facts{padding:0;}
+  #relic.endmode #relic-paths{flex-direction:column;gap:.2rem;align-items:flex-start;}
+  #relic.endmode #relic-paths button{padding:.6rem 0;}
+}
+/* The offering opens over the work, as part of the same room. */
+#offering-veil{position:fixed;inset:0;z-index:102;background:#050302;opacity:0;transition:opacity 1.4s ease;display:none;}
+#offering-veil.on{display:block;}
+#offering-veil.open{opacity:1;}
+#offering-veil iframe{width:100%;height:100%;border:0;display:block;background:#050302;}
 @media (max-width:768px){
+  #relic.endmode.art #relic-stage{height:min(50vh,50svh);}
+  #relic-words{margin-top:.9rem;}
+  #relic-words .rw-line{font-size:16px;}
+  #relic-paths{gap:1.2rem;margin-top:.9rem;}
+  #relic-paths button{font-size:11px;letter-spacing:.24em;}
   #relic-stage{height:min(66vh,66svh);}
   #relic.film:not(.art) #relic-stage{height:min(80vh,80svh);}
   #relic-label{margin-top:1.1rem;}
@@ -5779,12 +5818,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
       <div id="relic-sweep"></div>
     </div>
   </div>
-  <div id="relic-label">
-    <p id="relic-name"></p>
-    <p id="relic-facts"></p>
+  <div id="relic-side">
+    <div id="relic-label">
+      <p id="relic-name"></p>
+      <p id="relic-facts"></p>
+    </div>
+    <div id="relic-words"></div>
+    <button id="relic-go" type="button">Approach</button>
+    <div id="relic-paths">
+      <button type="button" class="rp-offer" id="relic-offer">Leave an offering</button>
+      <button type="button" id="relic-return">Return to the temple</button>
+    </div>
   </div>
-  <button id="relic-go" type="button">Approach</button>
 </div>
+<div id="offering-veil" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -5797,6 +5844,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
       name:'Venus',
       facts:'2026 · Original graphite, charcoal & gold on paper',
       alt:'Venus, graphite, charcoal and gold on paper',
+      words:[],   // El's two or three lines for Venus go here, one string per line
       screen:'venusApproach'
     },
     ganymede:{
@@ -5805,9 +5853,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
       name:'Ganymede',
       facts:'2026 · Original graphite, charcoal & gold on paper',
       alt:'Ganymede, graphite, charcoal and gold on paper',
+      words:[],   // El's two or three lines for Ganymede go here, one string per line
       screen:'ganymedeScreen'
     }
   };
+  // The oracle is retired: each chamber now ends here, on the work.
+  const END_MODE=true;
+  const PLACEHOLDER='Your two or three lines for this work go here, short and felt, as you would whisper them beside it.';
+  function setWords(w){
+    const box=el('relic-words');box.innerHTML='';
+    const own=Array.isArray(w.words)&&w.words.length>0;
+    box.className=own?'':'placeholder';
+    if(!own){const t=document.createElement('p');t.className='rw-tag';t.textContent='Placeholder · your words for '+w.name;box.appendChild(t);}
+    (own?w.words:[PLACEHOLDER]).forEach(line=>{const p=document.createElement('p');p.className='rw-line';p.textContent=line;box.appendChild(p);});
+  }
   const FILM_RATE=1.4;          // a nineteen-second time-lapse, held for about fourteen
   const FILM_WAIT_MS=3500;      // how long the hand may keep the room waiting to load
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5847,9 +5906,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
     el('relic-img').src=w.art;el('relic-img').alt=w.alt;
     el('relic-name').textContent=w.name;
     el('relic-facts').textContent=w.facts;
+    setWords(w);
     const v=el('relic-film');
     if(v&&v.getAttribute('src')!==w.film&&!reduced){v.src=w.film;try{v.load();}catch(e){}}
-    root.className='on';
+    root.className=END_MODE?'on endmode':'on';
     requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('open')));
     if(reduced){later(showArt,1400);return true;}
     // The hand, if it is ready in time. Otherwise the work alone.
@@ -5885,10 +5945,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
       root.classList.add('art');
       later(()=>{const v=el('relic-film');if(v){try{v.pause();}catch(e){}}},2400);
       later(()=>root.classList.add('label'),2200);
-      later(()=>{if(!cur)return;cur.phase='ready';root.classList.add('ready');},seen(cur.key)?2600:4200);
+      later(()=>root.classList.add('words'),3400);
+      later(()=>{if(!cur)return;cur.phase='ready';root.classList.add('ready');},seen(cur.key)?3800:5400);
     };
-    if(img.complete&&img.naturalWidth>0){go();return;}
-    img.onload=go;
+    const ar=()=>{if(img.naturalWidth&&img.naturalHeight)root.style.setProperty('--relic-ar',(img.naturalWidth/img.naturalHeight).toFixed(4));};
+    if(img.complete&&img.naturalWidth>0){ar();go();return;}
+    img.onload=()=>{ar();go();};
     img.onerror=()=>finish(false);
     // A drawing that will not arrive must not keep the oracle waiting.
     later(()=>{if(cur&&cur.phase==='film')finish(false);},8000);
@@ -5897,8 +5959,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
   function advance(){
     if(!cur)return;
     if(cur.phase==='film'){showArt();return;}
-    if(cur.phase==='art'){cur.phase='ready';el('relic').classList.add('label','ready');return;}
-    if(cur.phase==='ready')finish(false);
+    if(cur.phase==='art'){cur.phase='ready';el('relic').classList.add('label','words','ready');return;}
+    if(cur.phase==='ready'&&!END_MODE)finish(false);
   }
 
   function finish(silent){
@@ -5922,7 +5984,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
   root.addEventListener('click',e=>{e.stopPropagation();advance();});
   el('relic-go').addEventListener('click',e=>{e.stopPropagation();if(cur){if(cur.phase==='film')showArt();else finish(false);}});
   window.addEventListener('keydown',e=>{
-    if(!cur||e.target===el('relic-go'))return;
+    if(!cur||e.target===el('relic-go')||(e.target.closest&&e.target.closest('#relic-paths')))return;
     if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();advance();}
   });
   // A step forward with the wheel or a swipe, once the work has been seen.
@@ -5931,14 +5993,35 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeArtwork
     e.preventDefault();e.stopPropagation();
     if(!cur||cur.phase!=='ready')return;
     wheelAcc+=Math.max(0,e.deltaY);
-    if(wheelAcc>140){wheelAcc=0;finish(false);}
+    if(wheelAcc>140){wheelAcc=0;if(!END_MODE)finish(false);}
   },{passive:false});
   root.addEventListener('touchstart',e=>{touchY=e.touches[0].clientY;e.stopPropagation();},{passive:true});
   root.addEventListener('touchmove',e=>{
     e.preventDefault();e.stopPropagation();
     if(touchY===null||!cur||cur.phase!=='ready')return;
-    if(touchY-e.touches[0].clientY>70){touchY=null;finish(false);}
+    if(touchY-e.touches[0].clientY>70){touchY=null;if(!END_MODE)finish(false);}
   },{passive:false});
+  // The two ways on from the work.
+  function backToTemple(){
+    if(cur)finish(true);
+    if(typeof goReturn==='function')goReturn();
+  }
+  el('relic-return').addEventListener('click',e=>{e.stopPropagation();backToTemple();});
+  el('relic-offer').addEventListener('click',e=>{
+    e.stopPropagation();
+    const veil=el('offering-veil');
+    const from=cur?cur.key:'';
+    veil.innerHTML='<iframe title="The offering" allow="autoplay" src="offering.html?embed=1&from='+encodeURIComponent(from)+'"></iframe>';
+    veil.className='on';document.body.classList.add('offering-open');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>veil.classList.add('open')));
+  });
+  window.addEventListener('message',e=>{
+    const veil=el('offering-veil');const f=veil.querySelector('iframe');
+    if(!f||e.source!==f.contentWindow||e.origin!==location.origin||!e.data||e.data.temenos!=='return')return;
+    backToTemple();
+    veil.classList.remove('open');
+    setTimeout(()=>{veil.className='';veil.innerHTML='';document.body.classList.remove('offering-open');},1500);
+  });
   // Leaving the chamber mid-reveal closes the relic without calling the oracle.
   const rb=el('returnBtn');
   if(rb)rb.addEventListener('click',()=>{if(cur)finish(true);},true);

@@ -36,6 +36,9 @@ body.answering::before{opacity:0;}
 .back.on{opacity:1;}
 .back:hover{color:rgba(255,226,150,0.95);}
 #dust{position:fixed;inset:0;pointer-events:none;}
+@media (hover:hover) and (pointer:fine){html,body,body *{cursor:none !important;}}
+#ember{position:fixed;left:0;top:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;pointer-events:none;z-index:9;display:none;background:radial-gradient(circle,#fff6d8 0%,#ffd27a 35%,rgba(232,150,50,0.85) 60%,rgba(232,150,50,0) 72%);box-shadow:0 0 8px 2px rgba(255,190,90,0.55),0 0 22px 6px rgba(255,150,50,0.22);transition:width .35s ease,height .35s ease,margin .35s ease;}
+#ember.near{width:15px;height:15px;margin:-7.5px 0 0 -7.5px;}
 @media (prefers-reduced-motion:reduce){#rising.lift{animation-duration:1.2s}}
 </style>
 </head>
@@ -50,6 +53,7 @@ body.answering::before{opacity:0;}
   </filter>
 </svg>
 <canvas id="dust"></canvas>
+<div id="ember" aria-hidden="true"></div>
 
 <div class="stage fade" id="altar">
   <h1>The Offering</h1>
@@ -105,6 +109,23 @@ form.addEventListener('submit',e=>{
   },3800);
 });
 film.addEventListener('ended',done);
+
+/* Opened inside the temple, the way back closes the offering and returns to the foyer. */
+if(window.parent!==window){
+  back.addEventListener('click',e=>{e.preventDefault();window.parent.postMessage({temenos:'return'},location.origin);});
+}
+
+/* The ember, as in the temple, leaving gold dust as it moves. Fine pointers only. */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const em=document.getElementById('ember');let lx=-99,ly=-99;
+  addEventListener('pointermove',e=>{
+    em.style.display='block';em.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';
+    em.classList.toggle('near',!!(e.target.closest&&e.target.closest('button,a,input')));
+    const d=Math.hypot(e.clientX-lx,e.clientY-ly);
+    if(d>3){for(let i=0;i<Math.min(3,d/6);i++)motes.push({x:e.clientX+(Math.random()-.5)*4,y:e.clientY+(Math.random()-.5)*4,vx:(Math.random()-.5)*.2,vy:-.15-Math.random()*.25,a:.55,r:.6+Math.random()*1.1});lx=e.clientX;ly=e.clientY;}
+  });
+  document.documentElement.addEventListener('pointerleave',()=>{em.style.display='none';});
+}
 function done(){carry.classList.add('on');back.classList.add('on');}
 </script>
 </body>
