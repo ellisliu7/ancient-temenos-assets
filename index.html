@@ -4422,24 +4422,26 @@ window.addEventListener('load',()=>{
   function paint(p){
     const e=ease(p);
     window.__temenosAscent=p;
-    window.__tScale=1.08+e*1.6;
-    window.__tLift=-e*7;
-    if(vid)vid.style.filter='brightness('+(.62+e*.55).toFixed(3)+') saturate('+(.88+e*.22).toFixed(3)+')';
+    // El, 17 Dec: no lunge into the busts. The hall only warms and the stair light opens.
+    window.__tScale=1.08+e*.05;
+    window.__tLift=-e*1.5;
+    if(vid)vid.style.filter='brightness('+(.62+e*.28).toFixed(3)+') saturate('+(.88+e*.18).toFixed(3)+') sepia('+(e*.18).toFixed(3)+')';
     th.style.setProperty('--t-fade',Math.max(0,1-p*2.6).toFixed(3));
-    if(flame){flame.style.opacity=Math.min(1,Math.pow(p,1.5)*1.1).toFixed(3);flame.style.transform='translate(-50%,-50%) scale('+(.5+e*4.5).toFixed(3)+')';}
+    if(flame){flame.style.opacity=Math.min(.75,Math.pow(p,1.5)*.8).toFixed(3);flame.style.transform='translate(-50%,-50%) scale('+(.5+e*1.1).toFixed(3)+')';}
     const au=window.temenosAudio;if(au&&!au.paused)au.volume=Math.max(au.volume,Math.min(.8,.3+.5*p));
   }
   function enter(){
     entering=true;auto=false;
-    if(flame){flame.style.transition='transform 1.1s cubic-bezier(.5,0,.2,1),opacity .6s ease';flame.style.opacity='1';flame.style.transform='translate(-50%,-50%) scale(14)';}
+    // A calm passage: the stair light glows, the hall sinks into warm dark, the foyer rises out of it.
+    if(flame){flame.style.transition='transform 1.6s ease,opacity 1.2s ease';flame.style.opacity='.85';flame.style.transform='translate(-50%,-50%) scale(1.9)';}
     setTimeout(()=>{
       const f=document.getElementById('flash');
-      f.style.transition='background .9s ease';f.style.background='rgba(255,236,200,1)';
+      f.style.transition='background 1.4s ease';f.style.background='rgba(22,14,7,1)';
       setTimeout(()=>{
         showScreen('foyer');
-        setTimeout(()=>{f.style.transition='background 2.2s ease';f.style.background='rgba(4,3,2,0)';reset();},500);
-      },900);
-    },650);
+        setTimeout(()=>{f.style.transition='background 2.4s ease';f.style.background='rgba(4,3,2,0)';reset();},600);
+      },1400);
+    },500);
   }
   function reset(){
     target=shown=0;entering=false;auto=false;
