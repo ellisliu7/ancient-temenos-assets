@@ -993,10 +993,11 @@ html[data-look="kintsugi"] #foyer-looklayer path{fill:none;stroke:#e9c66f;stroke
 /* El, 15 Dec: the AI scenes go; the temple is built from her own drawings.
    Each scene is a camera move filmed on her Venus and Ganymede scans (no AI).
    Phones in portrait get portrait films, since the drawings are portrait.
-   ?art=ai brings the old generated scenes back, for comparison only. */
+   El, 17 Dec: she preferred the earlier scenes, so they are the default again;
+   ?art=own shows the drawings version, for comparison only. */
 (function(){
   const q=new URLSearchParams(location.search);
-  const ai=q.get('art')==='ai';
+  const ai=q.get('art')!=='own'; // El, 17 Dec: back to the earlier scenes by default
   const portrait=matchMedia('(orientation:portrait) and (max-width:900px)').matches;
   document.documentElement.classList.toggle('own-art',!ai);
   document.documentElement.classList.toggle('art-portrait',!ai&&portrait);
